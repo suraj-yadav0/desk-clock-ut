@@ -1,0 +1,9 @@
+[Desktop Entry]
+_Name=Desk Clock
+_Comment=Always-on StandBy desk clock and widgets
+Exec=qmlscene --fullscreen %U qml/Main.qml
+Icon=assets/logo.svg
+Terminal=false
+Type=Application
+Categories=Utility;Clock;
+X-Lomiri-Touch=true

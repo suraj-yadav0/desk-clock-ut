@@ -1,0 +1,15 @@
+{
+    "name": "desk-clock.surajyadav",
+    "description": "Always-on StandBy desk clock with customizable faces, modular widgets, and night dimmer for Ubuntu Touch.",
+    "architecture": "@CLICK_ARCH@",
+    "title": "Desk Clock",
+    "hooks": {
+        "desk-clock": {
+            "apparmor": "desk-clock.apparmor",
+            "desktop": "desk-clock.desktop"
+        }
+    },
+    "version": "1.0.0",
+    "maintainer": "Suraj Yadav <surajyadav200701@gmail.com>",
+    "framework": "@CLICK_FRAMEWORK@"
+}

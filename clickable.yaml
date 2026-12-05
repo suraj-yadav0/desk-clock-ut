@@ -1,0 +1,5 @@
+clickable_minimum_required: 8.4.0
+builder: pure-qml-cmake
+framework: ubuntu-touch-24.04-1.x
+kill: qmlscene
+test: env LIBGL_ALWAYS_SOFTWARE=1 timeout 30s xvfb-run -a -s "-screen 0 1024x768x24" qmltestrunner -input tests/qml -import qml

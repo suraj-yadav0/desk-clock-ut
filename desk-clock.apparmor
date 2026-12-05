@@ -1,0 +1,10 @@
+{
+    "policy_groups": [
+        "keep-display-on",
+        "networking",
+        "sensors",
+        "audio",
+        "content_exchange"
+    ],
+    "policy_version": 2404.1
+}

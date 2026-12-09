@@ -1,0 +1,146 @@
+import QtQuick 2.15
+import QtGraphicalEffects 1.0
+import "../ClockHelpers.js" as Helpers
+
+Item {
+    id: glassRoot
+    property var clockState
+    property bool compactMode: false
+
+    readonly property var parts: clockState.clockParts
+    readonly property real heroSize: Math.min(width * 0.34, height * 0.44) * clockState.clockScale
+    readonly property bool colonLit: !clockState.blinkColon || (parts.seconds % 2 === 0)
+
+    Item {
+        anchors.centerIn: parent
+        width: Math.min(parent.width * 0.9, Math.max(glassContent.implicitWidth + 56, parent.width * 0.68))
+        height: Math.min(parent.height * 0.86, glassContent.implicitHeight + 48)
+
+        // Subtle atmospheric backdrop card
+        Rectangle {
+            id: glassCard
+            anchors.fill: parent
+            radius: 28
+            color: Qt.rgba(0.05, 0.07, 0.1, clockState.effectiveLightTheme ? 0.14 : 0.48)
+            border.width: 1
+            border.color: Qt.rgba(1, 1, 1, 0.22)
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 1
+                radius: 27
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.14) }
+                    GradientStop { position: 0.45; color: Qt.rgba(1, 1, 1, 0.02) }
+                    GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.2) }
+                }
+            }
+        }
+
+        DropShadow {
+            anchors.fill: glassCard
+            horizontalOffset: 0
+            verticalOffset: 10
+            radius: 24
+            samples: 25
+            color: Qt.rgba(0, 0, 0, 0.45)
+            source: glassCard
+        }
+
+        Column {
+            id: glassContent
+            anchors.centerIn: parent
+            spacing: Math.max(8, glassRoot.height * 0.03)
+
+            // Upper date bar
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: parts.dateText.toUpperCase()
+                color: clockState.effectiveAccent
+                font.family: clockState.fontFamily
+                font.pixelSize: Math.max(units.dp(14), Math.min(units.dp(22), glassRoot.height * 0.048))
+                font.weight: Font.DemiBold
+                font.letterSpacing: 2.2
+            }
+
+            // Hero layered time
+            Row {
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: 4
+
+                Text {
+                    id: glassH
+                    text: parts.hourStr
+                    color: clockState.effectiveFg
+                    font.family: clockState.fontFamily
+                    font.pixelSize: Math.max(46, glassRoot.heroSize)
+                    font.weight: Font.Black
+                    font.letterSpacing: -glassRoot.heroSize * 0.04
+                }
+
+                Text {
+                    anchors.baseline: glassH.baseline
+                    text: ":"
+                    color: clockState.effectiveAccent
+                    opacity: glassRoot.colonLit ? 0.95 : 0.2
+                    font.family: clockState.fontFamily
+                    font.pixelSize: Math.max(42, glassRoot.heroSize * 0.92)
+                    font.weight: Font.Light
+                }
+
+                Text {
+                    anchors.baseline: glassH.baseline
+                    text: parts.minStr
+                    color: clockState.effectiveMin
+                    font.family: clockState.fontFamily
+                    font.pixelSize: Math.max(46, glassRoot.heroSize)
+                    font.weight: Font.Bold
+                    font.letterSpacing: -glassRoot.heroSize * 0.04
+                }
+            }
+
+            // Seconds + Photo hint pill
+            Row {
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: units.gu(1.4)
+                visible: clockState.showSeconds || !clockState.use24h
+
+                Rectangle {
+                    visible: !clockState.use24h
+                    height: units.gu(3.4)
+                    width: ampmLbl.implicitWidth + units.gu(2.2)
+                    radius: height / 2
+                    color: Helpers.rgba(clockState.effectiveAccent, 0.2)
+
+                    Text {
+                        id: ampmLbl
+                        anchors.centerIn: parent
+                        text: parts.ampm
+                        color: clockState.effectiveAccent
+                        font.family: clockState.fontFamily
+                        font.pixelSize: units.dp(13)
+                        font.bold: true
+                    }
+                }
+
+                Rectangle {
+                    visible: clockState.showSeconds
+                    height: units.gu(3.4)
+                    width: secLbl.implicitWidth + units.gu(2.2)
+                    radius: height / 2
+                    color: Qt.rgba(1, 1, 1, 0.1)
+
+                    Text {
+                        id: secLbl
+                        anchors.centerIn: parent
+                        text: parts.secStr + " sec"
+                        color: clockState.effectiveFg
+                        font.family: "Ubuntu Sans Mono"
+                        font.pixelSize: units.dp(13)
+                        font.weight: Font.DemiBold
+                    }
+                }
+            }
+        }
+    }
+}

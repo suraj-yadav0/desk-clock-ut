@@ -20,13 +20,21 @@ Item {
         _syncingFromState = false;
     }
 
+    function snapCurrentView() {
+        if (faceSwipe.contentItem && typeof faceSwipe.contentItem.positionViewAtIndex === "function" && faceSwipe.currentIndex >= 0) {
+            faceSwipe.contentItem.positionViewAtIndex(faceSwipe.currentIndex, ListView.SnapPosition);
+        }
+    }
+
     function syncFromState() {
         if (!clockState) return;
         var idx = activeIds.indexOf(clockState.faceId);
         if (idx < 0) idx = 0;
         if (faceSwipe.currentIndex !== idx) {
+            var bigJump = Math.abs(faceSwipe.currentIndex - idx) > 1;
             _syncingFromState = true;
             faceSwipe.currentIndex = idx;
+            if (bigJump) snapCurrentView();
             _syncingFromState = false;
         }
     }
@@ -36,6 +44,18 @@ Item {
         anchors.fill: parent
         clip: true
         interactive: clockState ? !clockState.touchLocked : true
+
+        onWidthChanged: if (!contentItem || !contentItem.moving) containerRoot.snapCurrentView()
+        onHeightChanged: if (!contentItem || !contentItem.moving) containerRoot.snapCurrentView()
+
+        Connections {
+            target: faceSwipe.contentItem || null
+            function onMovingChanged() {
+                if (faceSwipe.contentItem && !faceSwipe.contentItem.moving) {
+                    containerRoot.snapCurrentView();
+                }
+            }
+        }
 
         onCurrentIndexChanged: {
             if (_syncingFromState || !clockState) return;
@@ -49,10 +69,12 @@ Item {
         Repeater {
             model: containerRoot.activeIds.length
             Item {
+                clip: true
                 property string itemFaceId: containerRoot.activeIds[index]
                 Loader {
                     id: faceLoader
                     anchors.fill: parent
+                    clip: true
                     property bool shouldLoad: Math.abs(index - faceSwipe.currentIndex) <= 1
                     function loadFace() {
                         var meta = Helpers.findFace(parent.itemFaceId);

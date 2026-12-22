@@ -49,7 +49,8 @@ Lomiri.Page {
         readonly property bool isLandscape: width > height
         readonly property real safeEdge: clockState && clockState.notchSafePadding ? units.gu(2.2) : units.gu(1)
         readonly property real safeTop: clockState && clockState.notchSafePadding && !isLandscape ? units.gu(3.5) : safeEdge
-        readonly property bool showWidgets: clockState && clockState.layoutMode === "split" && clockState.enabledWidgets.length > 0
+        readonly property bool showWidgets: clockState && clockState.layoutMode === "split" && !clockState.widgetsCollapsed && clockState.enabledWidgets.length > 0
+        readonly property real clockRatio: clockState ? Math.max(0.55, Math.min(0.80, clockState.splitClockRatio)) : 0.72
 
         // Tap background to wake Peek or toggle HUD
         MouseArea {
@@ -75,6 +76,55 @@ Lomiri.Page {
             anchors.topMargin: stage.safeTop + (clockState ? clockState.pixelShiftY : 0)
             anchors.bottomMargin: stage.safeEdge - (clockState ? clockState.pixelShiftY : 0)
 
+            // Full-bleed Content Area (Clock Face + Optional Widget Rail)
+            Item {
+                id: contentArea
+                objectName: "contentArea"
+                anchors.fill: parent
+
+                FaceContainer {
+                    id: faceHost
+                    objectName: "faceHost"
+                    clockState: deskPage.clockState
+                    weatherService: deskPage.weatherService
+                    powerAndSensors: deskPage.powerAndSensors
+                    compactMode: stage.showWidgets
+
+                    x: 0
+                    y: 0
+                    width: (stage.isLandscape && stage.showWidgets) ? (parent.width * stage.clockRatio) : parent.width
+                    height: (!stage.isLandscape && stage.showWidgets) ? (parent.height * 0.70) : parent.height
+
+                    Behavior on width { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+                    Behavior on height { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+                }
+
+                WidgetSlot {
+                    id: widgetHost
+                    objectName: "widgetHost"
+                    readonly property real gapPx: units.gu(1.2)
+                    opacity: stage.showWidgets ? 1.0 : 0.0
+                    visible: opacity > 0.01
+                    enabled: stage.showWidgets
+                    clockState: deskPage.clockState
+                    weatherService: deskPage.weatherService
+                    powerAndSensors: deskPage.powerAndSensors
+                    onCollapseRequested: {
+                        if (clockState && !clockState.touchLocked) {
+                            clockState.widgetsCollapsed = true;
+                            deskPage.showHudTemporarily();
+                        }
+                    }
+
+                    x: stage.isLandscape ? (faceHost.width + gapPx) : 0
+                    y: stage.isLandscape ? 0 : (faceHost.height + gapPx)
+                    width: stage.isLandscape ? Math.max(units.gu(18), parent.width * (1.0 - stage.clockRatio) - gapPx) : parent.width
+                    height: stage.isLandscape ? parent.height : Math.max(units.gu(14), parent.height * 0.30 - gapPx)
+
+                    Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                }
+            }
+
             StatusStrip {
                 id: topStrip
                 visible: clockState ? clockState.showStatusStrip : true
@@ -89,61 +139,38 @@ Lomiri.Page {
                     deskPage.showHudTemporarily();
                     deskPage.openSettingsRequested(0);
                 }
-            }
-
-            // Content Area (Clock Face + Optional Widget Card)
-            Item {
-                id: contentArea
-                anchors.top: topStrip.visible ? topStrip.bottom : parent.top
-                anchors.topMargin: topStrip.visible ? units.gu(0.8) : 0
-                anchors.bottom: bottomHud.top
-                anchors.bottomMargin: units.gu(0.8)
-                anchors.left: parent.left
-                anchors.right: parent.right
-
-                // Landscape split OR hero
-                FaceContainer {
-                    id: faceHost
-                    clockState: deskPage.clockState
-                    weatherService: deskPage.weatherService
-                    powerAndSensors: deskPage.powerAndSensors
-                    compactMode: stage.showWidgets
-
-                    x: 0
-                    y: 0
-                    width: (stage.isLandscape && stage.showWidgets) ? (parent.width * 0.56) : parent.width
-                    height: (!stage.isLandscape && stage.showWidgets) ? (parent.height * 0.53) : parent.height
-                }
-
-                WidgetSlot {
-                    id: widgetHost
-                    visible: stage.showWidgets
-                    clockState: deskPage.clockState
-                    weatherService: deskPage.weatherService
-                    powerAndSensors: deskPage.powerAndSensors
-
-                    x: stage.isLandscape ? (parent.width * 0.58) : 0
-                    y: stage.isLandscape ? Math.max(units.gu(0.5), (parent.height - height) / 2) : (parent.height * 0.55)
-                    width: stage.isLandscape ? (parent.width * 0.42) : parent.width
-                    height: stage.isLandscape ? Math.min(parent.height * 0.92, units.gu(46)) : (parent.height * 0.45)
+                onOpenWidgetsRequested: {
+                    deskPage.showHudTemporarily();
+                    deskPage.openSettingsRequested(3);
                 }
             }
 
-            // Bottom quick HUD (face switcher dots + quick dimmer slider)
+            // Bottom quick HUD floating pill (face switcher + quick dimmer + widget restore)
             Item {
                 id: bottomHud
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
                 anchors.right: parent.right
-                height: units.gu(6)
+                height: units.gu(5.6)
                 z: 10
                 opacity: deskPage.hudVisible && !(clockState && clockState.touchLocked) ? 1.0 : 0.0
                 enabled: deskPage.hudVisible && !(clockState && clockState.touchLocked)
                 Behavior on opacity { NumberAnimation { duration: 220 } }
 
-                Row {
+                Rectangle {
                     anchors.centerIn: parent
-                    spacing: units.gu(1.8)
+                    width: Math.min(parent.width, hudRow.implicitWidth + units.gu(2.4))
+                    height: units.gu(5.0)
+                    radius: height / 2
+                    color: Helpers.rgba(clockState ? clockState.effectiveBg : "#000000", 0.76)
+                    border.width: 1
+                    border.color: Helpers.rgba(clockState ? clockState.effectiveFg : "#FFFFFF", 0.14)
+                }
+
+                Row {
+                    id: hudRow
+                    anchors.centerIn: parent
+                    spacing: units.gu(1.4)
 
                     // Scalable prev/next + active face pill switcher
                     Row {
@@ -299,17 +326,47 @@ Lomiri.Page {
                         }
                     }
 
+                    // Quick widget rail toggle pill
+                    Rectangle {
+                        visible: clockState && clockState.enabledWidgets.length > 0
+                        width: units.gu(3.8)
+                        height: units.gu(3.8)
+                        radius: width / 2
+                        color: stage.showWidgets
+                            ? Helpers.rgba(clockState.effectiveAccent, 0.24)
+                            : Helpers.rgba(clockState ? clockState.effectiveFg : "#FFFFFF", 0.12)
+                        Lomiri.Icon {
+                            anchors.centerIn: parent
+                            width: units.gu(1.9)
+                            height: units.gu(1.9)
+                            name: stage.showWidgets ? "view-fullscreen" : "view-grid-symbolic"
+                            color: stage.showWidgets ? clockState.effectiveAccent : (clockState ? clockState.effectiveFg : "#FFFFFF")
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: {
+                                if (clockState.layoutMode !== "split") {
+                                    clockState.layoutMode = "split";
+                                    clockState.widgetsCollapsed = false;
+                                } else {
+                                    clockState.widgetsCollapsed = !clockState.widgetsCollapsed;
+                                }
+                                deskPage.showHudTemporarily();
+                            }
+                        }
+                    }
+
                     // Floating settings button if top status strip is hidden
                     Rectangle {
                         visible: clockState && !clockState.showStatusStrip
-                        width: units.gu(4.2)
-                        height: units.gu(4.2)
+                        width: units.gu(3.8)
+                        height: units.gu(3.8)
                         radius: width / 2
                         color: Qt.rgba(1, 1, 1, 0.14)
                         Lomiri.Icon {
                             anchors.centerIn: parent
-                            width: units.gu(2.2)
-                            height: units.gu(2.2)
+                            width: units.gu(2.0)
+                            height: units.gu(2.0)
                             name: "settings"
                             color: clockState ? clockState.effectiveFg : "#FFFFFF"
                         }

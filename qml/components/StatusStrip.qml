@@ -9,15 +9,34 @@ Item {
     property bool hudVisible: true
 
     signal openSettingsRequested()
+    signal openWidgetsRequested()
 
     height: units.gu(5.2)
+    opacity: (stripRoot.hudVisible || (clockState && clockState.touchLocked)) ? 1.0 : 0.0
+    enabled: stripRoot.hudVisible || (clockState && clockState.touchLocked)
+    Behavior on opacity { NumberAnimation { duration: 220 } }
+
+    Rectangle {
+        id: leftBackdrop
+        anchors.verticalCenter: leftInfo.verticalCenter
+        anchors.left: leftInfo.left
+        anchors.leftMargin: -units.gu(0.6)
+        width: leftInfo.implicitWidth + units.gu(1.2)
+        height: units.gu(4.4)
+        radius: height / 2
+        color: Helpers.rgba(clockState ? clockState.effectiveBg : "#000000", 0.72)
+        border.width: 1
+        border.color: Helpers.rgba(clockState ? clockState.effectiveFg : "#FFFFFF", 0.12)
+        opacity: leftInfo.opacity
+    }
 
     Row {
         id: leftInfo
         anchors.left: parent.left
+        anchors.leftMargin: units.gu(0.6)
         anchors.verticalCenter: parent.verticalCenter
-        spacing: units.gu(1)
-        opacity: clockState.touchLocked ? 0.35 : (stripRoot.hudVisible ? 0.88 : 0.48)
+        spacing: units.gu(0.8)
+        opacity: clockState.touchLocked ? 0.35 : 1.0
 
         // Face badge
         Rectangle {
@@ -90,32 +109,55 @@ Item {
         }
     }
 
+    Rectangle {
+        id: rightBackdrop
+        anchors.verticalCenter: rightActions.verticalCenter
+        anchors.right: rightActions.right
+        anchors.rightMargin: -units.gu(0.5)
+        width: rightActions.implicitWidth + units.gu(1)
+        height: units.gu(5.0)
+        radius: height / 2
+        color: Helpers.rgba(clockState ? clockState.effectiveBg : "#000000", 0.72)
+        border.width: 1
+        border.color: Helpers.rgba(clockState ? clockState.effectiveFg : "#FFFFFF", 0.12)
+    }
+
     // Quick desk action pills
     Row {
         id: rightActions
         anchors.right: parent.right
+        anchors.rightMargin: units.gu(0.5)
         anchors.verticalCenter: parent.verticalCenter
-        spacing: units.gu(1)
-        opacity: stripRoot.hudVisible || clockState.touchLocked ? 1.0 : 0.0
-        Behavior on opacity { NumberAnimation { duration: 200 } }
+        spacing: units.gu(0.8)
 
-        // Toggle layout (Split vs Hero)
+        // Toggle widget rail / full-bleed clock
         Rectangle {
             visible: !clockState.touchLocked
-            width: units.gu(4.4)
-            height: units.gu(4.4)
+            width: units.gu(4.2)
+            height: units.gu(4.2)
             radius: width / 2
-            color: Helpers.rgba(clockState.effectiveFg, 0.12)
+            readonly property bool widgetsShowing: clockState.layoutMode === "split" && !clockState.widgetsCollapsed && clockState.enabledWidgets.length > 0
+            color: widgetsShowing ? Helpers.rgba(clockState.effectiveAccent, 0.22) : Helpers.rgba(clockState.effectiveFg, 0.12)
             Lomiri.Icon {
                 anchors.centerIn: parent
-                width: units.gu(2.2)
-                height: units.gu(2.2)
-                name: clockState.layoutMode === "split" ? "view-fullscreen" : "view-grid-symbolic"
-                color: clockState.effectiveFg
+                width: units.gu(2.1)
+                height: units.gu(2.1)
+                name: parent.widgetsShowing ? "view-fullscreen" : "view-grid-symbolic"
+                color: parent.widgetsShowing ? clockState.effectiveAccent : clockState.effectiveFg
+                opacity: clockState.enabledWidgets.length > 0 ? 1.0 : 0.55
             }
             MouseArea {
                 anchors.fill: parent
-                onClicked: clockState.layoutMode = (clockState.layoutMode === "split" ? "hero" : "split")
+                onClicked: {
+                    if (clockState.enabledWidgets.length === 0) {
+                        stripRoot.openWidgetsRequested();
+                    } else if (clockState.layoutMode !== "split") {
+                        clockState.layoutMode = "split";
+                        clockState.widgetsCollapsed = false;
+                    } else {
+                        clockState.widgetsCollapsed = !clockState.widgetsCollapsed;
+                    }
+                }
             }
         }
 

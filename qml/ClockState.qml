@@ -55,6 +55,11 @@ Item {
     property alias orbitalThickRing: settings.orbitalThickRing
     property alias solarShowArc: settings.solarShowArc
     property alias bentoPillStyle: settings.bentoPillStyle
+    property alias posterMaxLayout: settings.posterMaxLayout
+    property alias ultraDialMode: settings.ultraDialMode
+    property alias giantSplitStyle: settings.giantSplitStyle
+    property alias chronoRingShape: settings.chronoRingShape
+    property alias knownFacesVersion: settings.knownFacesVersion
 
     property alias bgMode: settings.bgMode
     property alias bgBlur: settings.bgBlur
@@ -64,6 +69,8 @@ Item {
 
     property alias orientationMode: settings.orientationMode
     property alias layoutMode: settings.layoutMode
+    property alias widgetsCollapsed: settings.widgetsCollapsed
+    property alias splitClockRatio: settings.splitClockRatio
     property alias notchSafePadding: settings.notchSafePadding
     property alias pixelShiftEnabled: settings.pixelShiftEnabled
     property alias showStatusStrip: settings.showStatusStrip
@@ -141,7 +148,8 @@ Item {
         property string surfaceStyle: "glass"
         property string digitFinish: "solid"
         property string activePresetId: ""
-        property string enabledFacesJson: '["editorial","poster","flip","nixie","casio","segment","neon","terminal","analog","chronograph","radial","braun","orbital","matrix","wallpaper","solar","bento","word","binary"]'
+        property string enabledFacesJson: '["editorial","poster","flip","nixie","casio","segment","neon","terminal","analog","chronograph","radial","braun","orbital","matrix","wallpaper","solar","bento","word","binary","poster_max","ultra_modular","giant_split","chrono_ring"]'
+        property int knownFacesVersion: 1
 
         property string flipStyle: "charcoal"
         property bool segmentSlant: true
@@ -169,6 +177,10 @@ Item {
         property bool orbitalThickRing: true
         property bool solarShowArc: true
         property string bentoPillStyle: "ring"
+        property string posterMaxLayout: "auto"
+        property string ultraDialMode: "hybrid"
+        property string giantSplitStyle: "panels"
+        property string chronoRingShape: "auto"
 
         property string bgMode: "rings"
         property real bgBlur: 0.35
@@ -178,6 +190,8 @@ Item {
 
         property string orientationMode: "auto"
         property string layoutMode: "split"
+        property bool widgetsCollapsed: false
+        property real splitClockRatio: 0.72
         property bool notchSafePadding: true
         property bool pixelShiftEnabled: true
         property bool showStatusStrip: true
@@ -278,7 +292,15 @@ Item {
     readonly property var enabledWidgets: {
         try {
             var parsed = JSON.parse(enabledWidgetsJson);
-            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+            if (Array.isArray(parsed)) {
+                var allowed = {};
+                for (var k = 0; k < Helpers.WIDGETS.length; k++) allowed[Helpers.WIDGETS[k].id] = true;
+                var valid = [];
+                for (var i = 0; i < parsed.length; i++) {
+                    if (allowed[parsed[i]] && valid.indexOf(parsed[i]) < 0) valid.push(parsed[i]);
+                }
+                return valid;
+            }
         } catch (e) {}
         return ["weather", "pomodoro", "timer", "world", "note", "progress", "system"];
     }
@@ -291,13 +313,13 @@ Item {
         return ["london", "nyc", "tokyo", "dubai"];
     }
 
-    readonly property bool needsSmoothTick: (faceId === "analog" || faceId === "chronograph" || faceId === "orbital" || faceId === "radial") && analogSecondsMode === "smooth"
+    readonly property bool needsSmoothTick: (faceId === "analog" || faceId === "chronograph" || faceId === "orbital" || faceId === "radial" || faceId === "ultra_modular" || faceId === "chrono_ring") && analogSecondsMode === "smooth"
 
     readonly property bool needsSecondTick: {
         if (showSeconds) return true;
         if (blinkColon) return true;
-        if ((faceId === "analog" || faceId === "chronograph") && analogSecondsMode !== "hidden") return true;
-        if (faceId === "binary" || faceId === "orbital" || faceId === "radial") return true;
+        if ((faceId === "analog" || faceId === "chronograph" || faceId === "ultra_modular") && analogSecondsMode !== "hidden") return true;
+        if (faceId === "binary" || faceId === "orbital" || faceId === "radial" || faceId === "chrono_ring" || faceId === "giant_split") return true;
         if (hasActiveTimers) return true;
         return false;
     }
@@ -379,12 +401,19 @@ Item {
         surfaceStyle = "glass";
         digitFinish = "solid";
         activePresetId = "";
+        posterMaxLayout = "auto";
+        ultraDialMode = "hybrid";
+        giantSplitStyle = "panels";
+        chronoRingShape = "auto";
         bgMode = "rings";
         layoutMode = "split";
+        widgetsCollapsed = false;
+        splitClockRatio = 0.72;
         orientationMode = "auto";
         dimmerLevel = 0.0;
         manualNightMode = false;
         keepScreenOn = true;
+        knownFacesVersion = 2;
         enableAllFaces();
     }
 
@@ -392,13 +421,12 @@ Item {
         var list = enabledWidgets.slice();
         var idx = list.indexOf(widgetId);
         if (idx >= 0) {
-            if (list.length === 1) return;
             list.splice(idx, 1);
         } else {
             list.push(widgetId);
         }
         enabledWidgetsJson = JSON.stringify(list);
-        if (activeWidgetIndex >= list.length) {
+        if (list.length === 0 || activeWidgetIndex >= list.length) {
             activeWidgetIndex = 0;
         }
     }
@@ -448,7 +476,25 @@ Item {
         }
     }
 
+    function migrateKnownFaces() {
+        if (knownFacesVersion >= 2) return;
+        var current = enabledFaces.slice();
+        var added = ["poster_max", "ultra_modular", "giant_split", "chrono_ring"];
+        var changed = false;
+        for (var i = 0; i < added.length; i++) {
+            if (current.indexOf(added[i]) < 0) {
+                current.push(added[i]);
+                changed = true;
+            }
+        }
+        if (changed) {
+            enabledFacesJson = JSON.stringify(current);
+        }
+        knownFacesVersion = 2;
+    }
+
     Component.onCompleted: {
+        migrateKnownFaces();
         refreshNow();
     }
 }

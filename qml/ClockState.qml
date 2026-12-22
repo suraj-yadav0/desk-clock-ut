@@ -24,14 +24,37 @@ Item {
     property alias clockScale: settings.clockScale
     property alias editorialStacked: settings.editorialStacked
     property alias dualToneDigits: settings.dualToneDigits
+    property alias surfaceStyle: settings.surfaceStyle
+    property alias digitFinish: settings.digitFinish
+    property alias activePresetId: settings.activePresetId
+    property alias enabledFacesJson: settings.enabledFacesJson
 
     property alias flipStyle: settings.flipStyle
     property alias segmentSlant: settings.segmentSlant
     property alias analogDialStyle: settings.analogDialStyle
     property alias analogSecondsMode: settings.analogSecondsMode
+    property alias analogHandStyle: settings.analogHandStyle
+    property alias analogShowDateWindow: settings.analogShowDateWindow
     property alias neonGlowLevel: settings.neonGlowLevel
+    property alias neonStyle: settings.neonStyle
     property alias matrixSquareDots: settings.matrixSquareDots
     property alias wordShowExactDots: settings.wordShowExactDots
+    property alias wallpaperAlign: settings.wallpaperAlign
+
+    property alias posterStacked: settings.posterStacked
+    property alias nixieTint: settings.nixieTint
+    property alias nixieShowMesh: settings.nixieShowMesh
+    property alias lcdStyle: settings.lcdStyle
+    property alias lcdBacklight: settings.lcdBacklight
+    property alias terminalScanlines: settings.terminalScanlines
+    property alias terminalShowTelemetry: settings.terminalShowTelemetry
+    property alias chronoBezelStyle: settings.chronoBezelStyle
+    property alias drumMode: settings.drumMode
+    property alias braunStyle: settings.braunStyle
+    property alias orbitalShowCenter: settings.orbitalShowCenter
+    property alias orbitalThickRing: settings.orbitalThickRing
+    property alias solarShowArc: settings.solarShowArc
+    property alias bentoPillStyle: settings.bentoPillStyle
 
     property alias bgMode: settings.bgMode
     property alias bgBlur: settings.bgBlur
@@ -115,14 +138,37 @@ Item {
         property real clockScale: 1.0
         property bool editorialStacked: false
         property bool dualToneDigits: true
+        property string surfaceStyle: "glass"
+        property string digitFinish: "solid"
+        property string activePresetId: ""
+        property string enabledFacesJson: '["editorial","poster","flip","nixie","casio","segment","neon","terminal","analog","chronograph","radial","braun","orbital","matrix","wallpaper","solar","bento","word","binary"]'
 
         property string flipStyle: "charcoal"
         property bool segmentSlant: true
         property string analogDialStyle: "railway"
         property string analogSecondsMode: "tick"
+        property string analogHandStyle: "classic"
+        property bool analogShowDateWindow: true
         property real neonGlowLevel: 0.75
+        property string neonStyle: "framed"
         property bool matrixSquareDots: false
         property bool wordShowExactDots: true
+        property string wallpaperAlign: "center"
+
+        property bool posterStacked: true
+        property string nixieTint: "amber"
+        property bool nixieShowMesh: true
+        property string lcdStyle: "classic_grey"
+        property bool lcdBacklight: true
+        property bool terminalScanlines: true
+        property bool terminalShowTelemetry: true
+        property string chronoBezelStyle: "tachymeter"
+        property string drumMode: "tape"
+        property string braunStyle: "light_chassis"
+        property bool orbitalShowCenter: true
+        property bool orbitalThickRing: true
+        property bool solarShowArc: true
+        property string bentoPillStyle: "ring"
 
         property string bgMode: "rings"
         property real bgBlur: 0.35
@@ -203,6 +249,32 @@ Item {
 
     readonly property var clockParts: Helpers.formatClockParts(now, use24h, leadingZero, dateStyle, showWeekNumber)
 
+    readonly property var enabledFaces: {
+        var validIds = {};
+        for (var k = 0; k < Helpers.FACES.length; k++) validIds[Helpers.FACES[k].id] = true;
+        try {
+            var parsed = JSON.parse(enabledFacesJson);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+                var filtered = [];
+                for (var i = 0; i < parsed.length; i++) {
+                    if (validIds[parsed[i]] && filtered.indexOf(parsed[i]) < 0) filtered.push(parsed[i]);
+                }
+                if (filtered.length > 0) return filtered;
+            }
+        } catch (e) {}
+        var fallback = [];
+        for (var j = 0; j < Helpers.FACES.length; j++) fallback.push(Helpers.FACES[j].id);
+        return fallback;
+    }
+
+    readonly property var activeFacesList: {
+        var list = enabledFaces.slice();
+        if (list.indexOf(faceId) < 0 && Helpers.findFace(faceId).id === faceId) {
+            list.push(faceId);
+        }
+        return list;
+    }
+
     readonly property var enabledWidgets: {
         try {
             var parsed = JSON.parse(enabledWidgetsJson);
@@ -219,11 +291,13 @@ Item {
         return ["london", "nyc", "tokyo", "dubai"];
     }
 
+    readonly property bool needsSmoothTick: (faceId === "analog" || faceId === "chronograph" || faceId === "orbital" || faceId === "radial") && analogSecondsMode === "smooth"
+
     readonly property bool needsSecondTick: {
         if (showSeconds) return true;
         if (blinkColon) return true;
-        if (faceId === "analog" && analogSecondsMode !== "hidden") return true;
-        if (faceId === "binary") return true;
+        if ((faceId === "analog" || faceId === "chronograph") && analogSecondsMode !== "hidden") return true;
+        if (faceId === "binary" || faceId === "orbital" || faceId === "radial") return true;
         if (hasActiveTimers) return true;
         return false;
     }
@@ -252,6 +326,66 @@ Item {
             hourTicked(h);
         }
         _lastHour = h;
+    }
+
+    function toggleFaceEnabled(targetFaceId) {
+        var list = enabledFaces.slice();
+        var idx = list.indexOf(targetFaceId);
+        if (idx >= 0) {
+            if (list.length === 1) return;
+            list.splice(idx, 1);
+        } else {
+            list.push(targetFaceId);
+        }
+        enabledFacesJson = JSON.stringify(list);
+    }
+
+    function enableAllFaces() {
+        var all = [];
+        for (var i = 0; i < Helpers.FACES.length; i++) all.push(Helpers.FACES[i].id);
+        enabledFacesJson = JSON.stringify(all);
+    }
+
+    function applyPreset(presetId) {
+        var p = Helpers.findPreset(presetId);
+        if (!p) return;
+        activePresetId = p.id;
+        faceId = p.faceId;
+        themeId = p.themeId;
+        fontFamily = p.fontFamily;
+        bgMode = p.bgMode;
+        surfaceStyle = p.surfaceStyle || "glass";
+        digitFinish = p.digitFinish || "solid";
+        if (p.options) {
+            for (var k in p.options) {
+                if (stateRoot.hasOwnProperty(k)) {
+                    stateRoot[k] = p.options[k];
+                }
+            }
+        }
+    }
+
+    function resetDefaults() {
+        faceId = "editorial";
+        themeId = "amber_desk";
+        use24h = true;
+        leadingZero = true;
+        showSeconds = true;
+        blinkColon = true;
+        fontFamily = "Ubuntu Sans";
+        clockScale = 1.0;
+        editorialStacked = false;
+        dualToneDigits = true;
+        surfaceStyle = "glass";
+        digitFinish = "solid";
+        activePresetId = "";
+        bgMode = "rings";
+        layoutMode = "split";
+        orientationMode = "auto";
+        dimmerLevel = 0.0;
+        manualNightMode = false;
+        keepScreenOn = true;
+        enableAllFaces();
     }
 
     function toggleWidgetEnabled(widgetId) {
@@ -299,7 +433,7 @@ Item {
 
     Timer {
         id: clockTimer
-        interval: stateRoot.needsSecondTick ? (faceId === "analog" && analogSecondsMode === "smooth" ? 50 : 250) : Math.max(500, (60 - stateRoot.now.getSeconds()) * 1000 - stateRoot.now.getMilliseconds() + 30)
+        interval: stateRoot.needsSecondTick ? (stateRoot.needsSmoothTick ? 50 : 250) : Math.max(500, (60 - stateRoot.now.getSeconds()) * 1000 - stateRoot.now.getMilliseconds() + 30)
         running: Qt.application.active
         repeat: true
         onTriggered: stateRoot.refreshNow()

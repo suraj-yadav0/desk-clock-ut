@@ -1,15 +1,33 @@
 .pragma library
 
 var FACES = [
-    { id: "editorial", name: "Editorial", subtitle: "Bold stacked or inline typography" },
-    { id: "flip", name: "Retro Flip", subtitle: "Animated split-flap desk cards" },
-    { id: "segment", name: "7-Segment", subtitle: "Classic retro LED and VFD digits" },
-    { id: "neon", name: "Neon Tube", subtitle: "Luminous vacuum-tube glow" },
-    { id: "analog", name: "Analog Dial", subtitle: "Swiss railway and minimalist hands" },
-    { id: "matrix", name: "Dot Matrix", subtitle: "5x7 LED pixel display with ticker" },
-    { id: "wallpaper", name: "Wallpaper Glass", subtitle: "Frosted card over backdrop or photo" },
-    { id: "word", name: "Word Clock", subtitle: "Illuminated English letter grid" },
-    { id: "binary", name: "Binary LED", subtitle: "BCD binary columns for hours, mins, secs" }
+    { id: "editorial", name: "Editorial", subtitle: "Bold stacked or inline typography", source: "EditorialFace.qml", category: "modern" },
+    { id: "poster", name: "Giant Poster", subtitle: "Edge-to-edge numerals with date rail", source: "PosterTypeFace.qml", category: "modern" },
+    { id: "flip", name: "Retro Flip", subtitle: "Animated split-flap desk cards", source: "FlipClockFace.qml", category: "retro" },
+    { id: "nixie", name: "Nixie Tube", subtitle: "Warm cathode glass tubes and filaments", source: "NixieTubeFace.qml", category: "retro" },
+    { id: "casio", name: "Classic LCD", subtitle: "Retro digital module with ghost segments", source: "RetroLcdFace.qml", category: "retro" },
+    { id: "segment", name: "7-Segment", subtitle: "Classic retro LED and VFD digits", source: "SegmentLedFace.qml", category: "retro" },
+    { id: "neon", name: "Neon Tube", subtitle: "Luminous vacuum-tube glow", source: "NeonGlowFace.qml", category: "retro" },
+    { id: "terminal", name: "CRT Terminal", subtitle: "Phosphor monospace with live telemetry", source: "TerminalCrtFace.qml", category: "retro" },
+    { id: "analog", name: "Analog Dial", subtitle: "Swiss railway, Roman, and Bauhaus dials", source: "AnalogDeskFace.qml", category: "horology" },
+    { id: "chronograph", name: "Chronograph", subtitle: "Pilot tachymeter bezel and dual subdials", source: "ChronographFace.qml", category: "horology" },
+    { id: "radial", name: "Rotary Drum", subtitle: "Sliding mechanical reticle bands", source: "RotaryDrumFace.qml", category: "horology" },
+    { id: "braun", name: "Braun Desk", subtitle: "Industrial Swiss grid with accent pin", source: "BraunMinimalFace.qml", category: "modern" },
+    { id: "orbital", name: "Orbital Rings", subtitle: "Concentric H/M/S progress arcs", source: "OrbitalRingsFace.qml", category: "modern" },
+    { id: "matrix", name: "Dot Matrix", subtitle: "5x7 LED pixel display with ticker", source: "DotMatrixFace.qml", category: "retro" },
+    { id: "wallpaper", name: "Wallpaper Glass", subtitle: "Frosted card over backdrop or photo", source: "WallpaperDepthFace.qml", category: "ambient" },
+    { id: "solar", name: "Solar Horizon", subtitle: "Circadian sun arc and weather readout", source: "SolarHorizonFace.qml", category: "ambient" },
+    { id: "bento", name: "StandBy Bento", subtitle: "Clock paired with modular mini-tiles", source: "StandbyBentoFace.qml", category: "ambient" },
+    { id: "word", name: "Word Clock", subtitle: "Illuminated English letter grid", source: "WordClockFace.qml", category: "modern" },
+    { id: "binary", name: "Binary LED", subtitle: "BCD binary columns for hours, mins, secs", source: "BinaryLedFace.qml", category: "retro" }
+];
+
+var FACE_CATEGORIES = [
+    { id: "all", name: "All (19)" },
+    { id: "modern", name: "Modern" },
+    { id: "retro", name: "Retro" },
+    { id: "horology", name: "Horology" },
+    { id: "ambient", name: "Ambient" }
 ];
 
 var WIDGETS = [
@@ -28,10 +46,34 @@ var BACKGROUNDS = [
     { id: "rings", name: "Concentric Rings" },
     { id: "horizon", name: "Horizon Glow" },
     { id: "starfield", name: "Starfield Drift" },
+    { id: "aurora", name: "Aurora Ribbons" },
+    { id: "grid", name: "Perspective Grid" },
+    { id: "topo", name: "Topo Contours" },
+    { id: "circadian", name: "Circadian Sky" },
+    { id: "scanlines", name: "CRT Scanlines" },
     { id: "photo", name: "Custom Photo" }
 ];
 
+var SURFACE_STYLES = [
+    { id: "glass", name: "Tinted Glass" },
+    { id: "matte", name: "Matte Solid" },
+    { id: "outline", name: "Wireframe" },
+    { id: "minimal", name: "Borderless" }
+];
+
+var DIGIT_FINISHES = [
+    { id: "solid", name: "Solid Fill" },
+    { id: "gradient", name: "Gradient" },
+    { id: "outline", name: "Outline" }
+];
+
 var FONT_FAMILIES = [
+    { id: "Antonio", name: "Antonio (Poster)" },
+    { id: "Poppins", name: "Poppins (Geometric)" },
+    { id: "Inter Variable", name: "Inter (Swiss)" },
+    { id: "Lato", name: "Lato (Humanist)" },
+    { id: "Noto Serif Display", name: "Noto Serif Display" },
+    { id: "Noto Mono", name: "Noto Mono" },
     { id: "Ubuntu Sans", name: "Ubuntu Sans" },
     { id: "Ubuntu", name: "Ubuntu" },
     { id: "Ubuntu Sans Mono", name: "Ubuntu Sans Mono" },
@@ -53,8 +95,165 @@ var THEMES = [
     { id: "lavender", name: "Lavender Dusk", bg: "#0C0A16", surface: "#18142B", fg: "#F5F3FF", min: "#C4B5FD", accent: "#A78BFA", light: false },
     { id: "crimson", name: "Crimson Studio", bg: "#0A090B", surface: "#191318", fg: "#FFFFFF", min: "#F87171", accent: "#EF4444", light: false },
     { id: "cyber_lime", name: "Terminal Lime", bg: "#050906", surface: "#0F1A11", fg: "#D9F99D", min: "#A3E635", accent: "#84CC16", light: false },
+    { id: "oled_copper", name: "OLED Copper", bg: "#000000", surface: "#16110E", fg: "#FDE7D4", min: "#E29D6B", accent: "#F97316", light: false },
+    { id: "cobalt_blueprint", name: "Blueprint Blue", bg: "#07182E", surface: "#0D2442", fg: "#F0F9FF", min: "#93C5FD", accent: "#22D3EE", light: false },
+    { id: "rose_quartz", name: "Rose Quartz", bg: "#140B12", surface: "#231420", fg: "#FDF2F8", min: "#F9A8D4", accent: "#F472B6", light: false },
+    { id: "tokyo_neon", name: "Tokyo Neon", bg: "#090714", surface: "#15112B", fg: "#E0F2FE", min: "#67E8F9", accent: "#EC4899", light: false },
+    { id: "titanium_slate", name: "Titanium Ultra", bg: "#111315", surface: "#1E2226", fg: "#F8FAFC", min: "#CBD5E1", accent: "#FF6B00", light: false },
+    { id: "phosphor_amber", name: "Phosphor P39", bg: "#0B0702", surface: "#171005", fg: "#FFC857", min: "#E09F3E", accent: "#FF9F1C", light: false },
+    { id: "gold_atelier", name: "Gold Atelier", bg: "#09090B", surface: "#18181B", fg: "#FAF7F0", min: "#E4C988", accent: "#D4AF37", light: false },
     { id: "paper_light", name: "Warm Paper", bg: "#F4EFE6", surface: "#E8E0D2", fg: "#1F2937", min: "#4B5563", accent: "#D97706", light: true },
-    { id: "mint_paper", name: "Mint Paper", bg: "#EAF4EE", surface: "#D7EAE0", fg: "#0F3D36", min: "#2C6B61", accent: "#0D9488", light: true }
+    { id: "mint_paper", name: "Mint Paper", bg: "#EAF4EE", surface: "#D7EAE0", fg: "#0F3D36", min: "#2C6B61", accent: "#0D9488", light: true },
+    { id: "matcha_cream", name: "Matcha Cream", bg: "#F3F2E7", surface: "#E4E5D2", fg: "#253020", min: "#4D6443", accent: "#65A30D", light: true },
+    { id: "sepia_ink", name: "Sepia Ink", bg: "#EFE5D5", surface: "#E3D4BE", fg: "#2E2118", min: "#6B4E3B", accent: "#B45309", light: true },
+    { id: "arctic_ice", name: "Arctic Alabaster", bg: "#EEF4FA", surface: "#DCE8F4", fg: "#0F172A", min: "#334155", accent: "#0284C7", light: true }
+];
+
+var STYLE_PRESETS = [
+    {
+        id: "cupertino_standby",
+        name: "Cupertino StandBy",
+        subtitle: "Oversized poster numerals with warm coral mesh",
+        faceId: "poster",
+        themeId: "sunset",
+        fontFamily: "Antonio",
+        bgMode: "mesh",
+        surfaceStyle: "glass",
+        digitFinish: "gradient",
+        options: { posterStacked: true, dualToneDigits: true, clockScale: 1.05 }
+    },
+    {
+        id: "braun_1984",
+        name: "Braun Desk 1984",
+        subtitle: "Matte warm paper chassis with crisp geometric dial",
+        faceId: "braun",
+        themeId: "paper_light",
+        fontFamily: "Inter Variable",
+        bgMode: "solid",
+        surfaceStyle: "matte",
+        digitFinish: "solid",
+        options: { braunStyle: "light_chassis", dualToneDigits: false, clockScale: 1.0 }
+    },
+    {
+        id: "midnight_nixie",
+        name: "Midnight Nixie",
+        subtitle: "Warm glowing vacuum tubes over horizon glow",
+        faceId: "nixie",
+        themeId: "oled_copper",
+        fontFamily: "Antonio",
+        bgMode: "horizon",
+        surfaceStyle: "matte",
+        digitFinish: "solid",
+        options: { nixieTint: "amber", nixieShowMesh: true, clockScale: 1.0 }
+    },
+    {
+        id: "tokyo_flip",
+        name: "Tokyo Station",
+        subtitle: "Split-flap charcoal cards with Swiss rings",
+        faceId: "flip",
+        themeId: "titanium_slate",
+        fontFamily: "Poppins",
+        bgMode: "rings",
+        surfaceStyle: "matte",
+        digitFinish: "solid",
+        options: { flipStyle: "charcoal", dualToneDigits: true, clockScale: 1.0 }
+    },
+    {
+        id: "casio_85",
+        name: "Casio 1985",
+        subtitle: "Classic LCD module with ghost segments",
+        faceId: "casio",
+        themeId: "matcha_cream",
+        fontFamily: "Noto Mono",
+        bgMode: "solid",
+        surfaceStyle: "matte",
+        digitFinish: "solid",
+        options: { lcdStyle: "classic_grey", clockScale: 1.0 }
+    },
+    {
+        id: "phosphor_crt",
+        name: "Phosphor CRT",
+        subtitle: "Terminal green telemetry with scanline texture",
+        faceId: "terminal",
+        themeId: "cyber_lime",
+        fontFamily: "Noto Mono",
+        bgMode: "scanlines",
+        surfaceStyle: "outline",
+        digitFinish: "solid",
+        options: { terminalScanlines: true, terminalShowTelemetry: true, clockScale: 1.0 }
+    },
+    {
+        id: "swiss_railway",
+        name: "Swiss Railway",
+        subtitle: "Clean white dial with lollipop second sweep",
+        faceId: "analog",
+        themeId: "arctic_ice",
+        fontFamily: "Inter Variable",
+        bgMode: "solid",
+        surfaceStyle: "matte",
+        digitFinish: "solid",
+        options: { analogDialStyle: "railway", analogSecondsMode: "smooth", analogShowDateWindow: true, analogHandStyle: "classic", clockScale: 1.0 }
+    },
+    {
+        id: "blueprint_pilot",
+        name: "Blueprint Pilot",
+        subtitle: "Dual-subdial chronograph on cobalt grid",
+        faceId: "chronograph",
+        themeId: "cobalt_blueprint",
+        fontFamily: "Lato",
+        bgMode: "grid",
+        surfaceStyle: "outline",
+        digitFinish: "solid",
+        options: { chronoBezelStyle: "tachymeter", analogSecondsMode: "smooth", clockScale: 1.0 }
+    },
+    {
+        id: "tokyo_synth",
+        name: "Tokyo Synth",
+        subtitle: "Luminous neon glow over perspective synth grid",
+        faceId: "neon",
+        themeId: "tokyo_neon",
+        fontFamily: "Poppins",
+        bgMode: "grid",
+        surfaceStyle: "outline",
+        digitFinish: "solid",
+        options: { neonGlowLevel: 0.9, neonStyle: "double", clockScale: 1.0 }
+    },
+    {
+        id: "solar_dawn",
+        name: "Solar Circadian",
+        subtitle: "Live sun arc tracking time of day and weather",
+        faceId: "solar",
+        themeId: "nordic",
+        fontFamily: "Inter Variable",
+        bgMode: "circadian",
+        surfaceStyle: "glass",
+        digitFinish: "solid",
+        options: { dualToneDigits: true, clockScale: 1.0 }
+    },
+    {
+        id: "paper_atelier",
+        name: "Gold Atelier",
+        subtitle: "High-contrast serif typography on obsidian",
+        faceId: "editorial",
+        themeId: "gold_atelier",
+        fontFamily: "Noto Serif Display",
+        bgMode: "topo",
+        surfaceStyle: "minimal",
+        digitFinish: "gradient",
+        options: { editorialStacked: true, dualToneDigits: true, clockScale: 1.05 }
+    },
+    {
+        id: "bento_desk",
+        name: "StandBy Bento",
+        subtitle: "Modular clock with weather, battery, and progress tiles",
+        faceId: "bento",
+        themeId: "amber_desk",
+        fontFamily: "Poppins",
+        bgMode: "aurora",
+        surfaceStyle: "glass",
+        digitFinish: "solid",
+        options: { bentoPillStyle: "ring", dualToneDigits: true, clockScale: 1.0 }
+    }
 ];
 
 var WORLD_CITIES = [
@@ -89,11 +288,39 @@ function findTheme(themeId) {
     return THEMES[0];
 }
 
+function findFace(faceId) {
+    for (var i = 0; i < FACES.length; i++) {
+        if (FACES[i].id === faceId) return FACES[i];
+    }
+    return FACES[0];
+}
+
 function findFaceIndex(faceId) {
     for (var i = 0; i < FACES.length; i++) {
         if (FACES[i].id === faceId) return i;
     }
     return 0;
+}
+
+function findPreset(presetId) {
+    for (var i = 0; i < STYLE_PRESETS.length; i++) {
+        if (STYLE_PRESETS[i].id === presetId) return STYLE_PRESETS[i];
+    }
+    return STYLE_PRESETS[0];
+}
+
+function circadianSkyColors(date) {
+    var h = date.getHours() + date.getMinutes() / 60.0;
+    if (h >= 5.0 && h < 8.0) {
+        return { top: "#0F172A", mid: "#3B264B", bottom: "#D97757", sunFrac: (h - 6.0) / 12.0, phase: "Dawn" };
+    }
+    if (h >= 8.0 && h < 16.5) {
+        return { top: "#0B2447", mid: "#19376D", bottom: "#38BDF8", sunFrac: (h - 6.0) / 12.0, phase: "Day" };
+    }
+    if (h >= 16.5 && h < 19.5) {
+        return { top: "#120D24", mid: "#582442", bottom: "#F97316", sunFrac: (h - 6.0) / 12.0, phase: "Dusk" };
+    }
+    return { top: "#02040A", mid: "#070C18", bottom: "#131C33", sunFrac: -1, phase: "Night" };
 }
 
 function pad2(n) {
@@ -452,7 +679,7 @@ function isValidHexColor(str) {
 }
 
 function parseHexRgb(hex) {
-    var clean = (hex || "#FFFFFF").replace("#", "");
+    var clean = String(hex || "#FFFFFF").replace("#", "");
     if (clean.length === 3) {
         clean = clean.charAt(0) + clean.charAt(0) + clean.charAt(1) + clean.charAt(1) + clean.charAt(2) + clean.charAt(2);
     }

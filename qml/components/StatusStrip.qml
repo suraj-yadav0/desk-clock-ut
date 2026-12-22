@@ -24,12 +24,14 @@ Item {
             height: units.gu(3.4)
             width: faceLbl.implicitWidth + units.gu(2)
             radius: height / 2
-            color: Helpers.rgba(clockState.effectiveFg, 0.1)
+            color: clockState.surfaceStyle === "outline" ? "transparent" : Helpers.rgba(clockState.effectiveFg, 0.1)
+            border.width: clockState.surfaceStyle === "outline" ? 1 : 0
+            border.color: Helpers.rgba(clockState.effectiveAccent, 0.45)
 
             Text {
                 id: faceLbl
                 anchors.centerIn: parent
-                text: Helpers.FACES[Helpers.findFaceIndex(clockState.faceId)].name
+                text: Helpers.findFace(clockState.faceId).name
                 color: clockState.effectiveFg
                 font.pixelSize: units.dp(13)
                 font.weight: Font.DemiBold

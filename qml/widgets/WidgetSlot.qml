@@ -1,18 +1,20 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15 as Controls
 import Lomiri.Components 1.3 as Lomiri
+import "../components"
 import "../ClockHelpers.js" as Helpers
 
-Rectangle {
+Item {
     id: slotRoot
     property var clockState
     property var weatherService
     property var powerAndSensors
 
-    radius: units.gu(2.4)
-    color: Helpers.rgba(clockState.effectiveSurface, clockState.effectiveLightTheme ? 0.85 : 0.74)
-    border.width: 1
-    border.color: Helpers.rgba(clockState.effectiveFg, 0.14)
+    SurfaceFrame {
+        anchors.fill: parent
+        clockState: slotRoot.clockState
+        cornerRadius: units.gu(2.4)
+    }
 
     property bool _syncing: false
 

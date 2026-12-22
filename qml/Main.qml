@@ -1,6 +1,7 @@
 import QtQuick 2.15
 import QtQuick.Window 2.15
 import Lomiri.Components 1.3
+import "components"
 import "settings"
 
 Window {
@@ -18,6 +19,10 @@ Window {
         automaticOrientation: true
         backgroundColor: "#000000"
         anchors.fill: parent
+
+    FontRegistry {
+        id: appFonts
+    }
 
     ClockState {
         id: appState
@@ -49,7 +54,7 @@ Window {
             powerAndSensors: appPower
             weatherService: appWeather
             onOpenSettingsRequested: {
-                pageStack.push(settingsComponent);
+                pageStack.push(settingsComponent, { activeTab: initialTab });
             }
         }
     }

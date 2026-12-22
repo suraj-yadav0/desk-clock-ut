@@ -4,10 +4,10 @@ Always-on StandBy desk clock and widget display built with QML and Clickable for
 
 ## Features
 
-- **Nine clock faces**: Editorial, Retro Flip, 7-Segment LED, Neon Tube, Analog Desk, Dot Matrix, Wallpaper Glass, Word Clock, and Binary LED.
+- **Nineteen clock faces**: Editorial, Giant Poster, Retro Flip, Nixie Tube, Classic LCD, 7-Segment LED, Neon Tube, CRT Terminal, Analog Dial, Chronograph, Rotary Drum, Braun Desk, Orbital Rings, Dot Matrix, Wallpaper Glass, Solar Horizon, StandBy Bento, Word Clock, and Binary LED.
 - **Seven modular widgets**: Live Weather (Open-Meteo), Pomodoro Focus Timer, Countdown & Stopwatch, World Clocks, Desk Quick Note, Day/Year Progress, and System Power/Sensors.
 - **Always-on and night safeguards**: `keep-display-on` wake lock with auto-release timer, swipe night dimmer scrim, tap-to-peek, scheduled night mode, ambient light sensor dimming, touch lock, and software screen rotation (0/90/180/270 deg).
-- **Customization**: Twelve color themes plus custom color inputs, 12h/24h formats, font picker, animated backgrounds or custom imported photos, and hourly audio chimes with quiet hours.
+- **Customization**: Twelve one-tap studio presets, twenty-two color themes plus custom color inputs, four card/surface styles, three typography finishes, 12h/24h formats, fourteen fonts including bundled SIL OFL display faces, eleven dynamic backgrounds or custom imported photos, swipe-face pinning, and hourly audio chimes with quiet hours.
 
 ## Build and Run
 

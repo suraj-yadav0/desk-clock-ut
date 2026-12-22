@@ -5,25 +5,25 @@ import "../ClockHelpers.js" as Helpers
 Item {
     id: containerRoot
     property var clockState
+    property var weatherService: null
+    property var powerAndSensors: null
     property bool compactMode: false
 
-    readonly property var faceSources: [
-        "EditorialFace.qml",
-        "FlipClockFace.qml",
-        "SegmentLedFace.qml",
-        "NeonGlowFace.qml",
-        "AnalogDeskFace.qml",
-        "DotMatrixFace.qml",
-        "WallpaperDepthFace.qml",
-        "WordClockFace.qml",
-        "BinaryLedFace.qml"
-    ]
-
+    property var activeIds: ["editorial"]
     property bool _syncingFromState: false
+
+    function updateModelAndSync() {
+        var next = clockState ? clockState.activeFacesList : ["editorial"];
+        _syncingFromState = true;
+        activeIds = next;
+        syncFromState();
+        _syncingFromState = false;
+    }
 
     function syncFromState() {
         if (!clockState) return;
-        var idx = Helpers.findFaceIndex(clockState.faceId);
+        var idx = activeIds.indexOf(clockState.faceId);
+        if (idx < 0) idx = 0;
         if (faceSwipe.currentIndex !== idx) {
             _syncingFromState = true;
             faceSwipe.currentIndex = idx;
@@ -39,35 +39,44 @@ Item {
 
         onCurrentIndexChanged: {
             if (_syncingFromState || !clockState) return;
-            if (currentIndex >= 0 && currentIndex < Helpers.FACES.length) {
-                clockState.faceId = Helpers.FACES[currentIndex].id;
+            if (currentIndex >= 0 && currentIndex < containerRoot.activeIds.length) {
+                if (clockState.faceId !== containerRoot.activeIds[currentIndex]) {
+                    clockState.faceId = containerRoot.activeIds[currentIndex];
+                }
             }
         }
 
         Repeater {
-            model: containerRoot.faceSources.length
+            model: containerRoot.activeIds.length
             Item {
+                property string itemFaceId: containerRoot.activeIds[index]
                 Loader {
                     id: faceLoader
                     anchors.fill: parent
                     property bool shouldLoad: Math.abs(index - faceSwipe.currentIndex) <= 1
+                    function loadFace() {
+                        var meta = Helpers.findFace(parent.itemFaceId);
+                        setSource(meta.source, {
+                            clockState: containerRoot.clockState,
+                            weatherService: containerRoot.weatherService,
+                            powerAndSensors: containerRoot.powerAndSensors,
+                            compactMode: containerRoot.compactMode
+                        });
+                    }
                     onShouldLoadChanged: {
                         if (shouldLoad && status === Loader.Null) {
-                            setSource(containerRoot.faceSources[index], {
-                                clockState: containerRoot.clockState,
-                                compactMode: containerRoot.compactMode
-                            });
+                            loadFace();
                         } else if (!shouldLoad && status !== Loader.Null) {
                             source = "";
                         }
                     }
-                    Component.onCompleted: {
-                        if (shouldLoad) {
-                            setSource(containerRoot.faceSources[index], {
-                                clockState: containerRoot.clockState,
-                                compactMode: containerRoot.compactMode
-                            });
+                    onItemChanged: {
+                        if (item) {
+                            item.compactMode = Qt.binding(function() { return containerRoot.compactMode; });
                         }
+                    }
+                    Component.onCompleted: {
+                        if (shouldLoad) loadFace();
                     }
                 }
             }
@@ -77,7 +86,8 @@ Item {
     Connections {
         target: clockState || null
         function onFaceIdChanged() { containerRoot.syncFromState(); }
+        function onActiveFacesListChanged() { containerRoot.updateModelAndSync(); }
     }
 
-    Component.onCompleted: syncFromState()
+    Component.onCompleted: updateModelAndSync()
 }

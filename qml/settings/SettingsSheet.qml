@@ -9,6 +9,7 @@ Page {
     property var powerAndSensors
     property var weatherService
     property int activeTab: 0
+    property string selectedFaceCategory: "all"
 
     signal openPhotoPickerRequested()
 
@@ -275,13 +276,160 @@ Page {
             y: units.gu(1.5)
             spacing: units.gu(1.5)
 
-            // TAB 0: CLOCK FACES
+            // TAB 0: CLOCK FACES & STUDIO PRESETS
             Column {
                 width: parent.width
-                spacing: units.gu(1.2)
+                spacing: units.gu(1.3)
                 visible: settingsPage.activeTab === 0
 
-                SectionTitle { text: "Choose Clock Face (9 Styles)" }
+                // Live Preview Card
+                Rectangle {
+                    id: livePreviewCard
+                    width: parent.width
+                    height: units.gu(20)
+                    radius: units.gu(1.8)
+                    color: clockState.effectiveBg
+                    border.width: 1
+                    border.color: theme.palette.normal.base
+                    clip: true
+
+                    BackgroundEngine {
+                        anchors.fill: parent
+                        clockState: settingsPage.clockState
+                    }
+
+                    Loader {
+                        id: previewLoader
+                        anchors.fill: parent
+                        function refreshPreview() {
+                            if (settingsPage.activeTab !== 0 || !settingsPage.clockState) {
+                                source = "";
+                                return;
+                            }
+                            var faceMeta = Helpers.findFace(settingsPage.clockState.faceId);
+                            setSource(Qt.resolvedUrl("../faces/" + faceMeta.source), {
+                                clockState: settingsPage.clockState,
+                                weatherService: settingsPage.weatherService,
+                                powerAndSensors: settingsPage.powerAndSensors,
+                                compactMode: true
+                            });
+                        }
+                        Component.onCompleted: refreshPreview()
+                        Connections {
+                            target: settingsPage
+                            function onActiveTabChanged() { previewLoader.refreshPreview(); }
+                        }
+                        Connections {
+                            target: settingsPage.clockState || null
+                            function onFaceIdChanged() { previewLoader.refreshPreview(); }
+                        }
+                    }
+
+                    Rectangle {
+                        anchors.top: parent.top
+                        anchors.left: parent.left
+                        anchors.margins: units.gu(1)
+                        height: units.gu(2.8)
+                        width: prevTagLbl.implicitWidth + units.gu(1.8)
+                        radius: height / 2
+                        color: Qt.rgba(0, 0, 0, 0.55)
+                        Label {
+                            id: prevTagLbl
+                            anchors.centerIn: parent
+                            text: "LIVE: " + Helpers.findFace(clockState.faceId).name
+                            color: "#FFFFFF"
+                            fontSize: "x-small"
+                            font.bold: true
+                        }
+                    }
+                }
+
+                SectionTitle { text: "Studio Presets (12 One-Tap Looks)" }
+
+                Flickable {
+                    width: parent.width
+                    height: units.gu(8.6)
+                    contentWidth: presetRow.implicitWidth + units.gu(1)
+                    clip: true
+                    flickableDirection: Flickable.HorizontalFlick
+
+                    Row {
+                        id: presetRow
+                        spacing: units.gu(1)
+
+                        Repeater {
+                            model: Helpers.STYLE_PRESETS.length
+                            Rectangle {
+                                property var pr: Helpers.STYLE_PRESETS[index]
+                                property var prTheme: Helpers.findTheme(pr.themeId)
+                                property bool sel: clockState.activePresetId === pr.id && clockState.faceId === pr.faceId
+                                width: units.gu(22)
+                                height: units.gu(8.2)
+                                radius: units.gu(1.2)
+                                color: prTheme.bg
+                                border.width: sel ? 2.5 : 1
+                                border.color: sel ? theme.palette.normal.activity : "#475569"
+
+                                Column {
+                                    anchors.fill: parent
+                                    anchors.margins: units.gu(1)
+                                    spacing: 3
+
+                                    Row {
+                                        width: parent.width
+                                        spacing: 4
+                                        Rectangle { width: 10; height: 10; radius: 5; color: prTheme.fg; anchors.verticalCenter: parent.verticalCenter }
+                                        Rectangle { width: 10; height: 10; radius: 5; color: prTheme.accent; anchors.verticalCenter: parent.verticalCenter }
+                                        Label {
+                                            text: pr.name
+                                            color: prTheme.fg
+                                            fontSize: "small"
+                                            font.bold: true
+                                            elide: Text.ElideRight
+                                            width: parent.width - 32
+                                        }
+                                    }
+
+                                    Label {
+                                        text: pr.subtitle
+                                        color: prTheme.min
+                                        fontSize: "x-small"
+                                        width: parent.width
+                                        maximumLineCount: 2
+                                        wrapMode: Text.WordWrap
+                                        elide: Text.ElideRight
+                                    }
+                                }
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: clockState.applyPreset(pr.id)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Row {
+                    width: parent.width
+                    SectionTitle {
+                        width: parent.width - units.gu(12)
+                        text: "Watch Faces (" + Helpers.FACES.length + " Styles)"
+                    }
+                    Button {
+                        width: units.gu(12)
+                        anchors.bottom: parent.bottom
+                        text: "Pin All"
+                        visible: clockState.enabledFaces.length < Helpers.FACES.length
+                        onClicked: clockState.enableAllFaces()
+                    }
+                }
+
+                ChipSelector {
+                    items: Helpers.FACE_CATEGORIES
+                    currentId: settingsPage.selectedFaceCategory
+                    onPicked: settingsPage.selectedFaceCategory = itemId
+                }
 
                 Flow {
                     width: parent.width
@@ -291,25 +439,70 @@ Page {
                         model: Helpers.FACES.length
                         Rectangle {
                             property var face: Helpers.FACES[index]
+                            property bool matchesCat: settingsPage.selectedFaceCategory === "all" || face.category === settingsPage.selectedFaceCategory
                             property bool sel: clockState.faceId === face.id
+                            property bool pinned: clockState.enabledFaces.indexOf(face.id) >= 0
+                            visible: matchesCat
                             width: Math.max(units.gu(18), (parent.width - units.gu(2)) / 2)
-                            height: units.gu(7.5)
+                            height: units.gu(8.4)
                             radius: units.gu(1.2)
                             color: sel ? Qt.rgba(0.22, 0.74, 0.97, 0.16) : theme.palette.normal.base
                             border.width: sel ? 2 : 1
                             border.color: sel ? theme.palette.normal.activity : theme.palette.normal.base
 
-                            Column {
-                                anchors.centerIn: parent
-                                width: parent.width - units.gu(2)
-                                spacing: 2
-
-                                Label {
-                                    text: face.name
-                                    font.bold: true
-                                    fontSize: "small"
-                                    color: sel ? theme.palette.normal.activity : theme.palette.normal.baseText
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: {
+                                    clockState.activePresetId = "";
+                                    clockState.faceId = face.id;
                                 }
+                            }
+
+                            Column {
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.margins: units.gu(1)
+                                spacing: 3
+
+                                Row {
+                                    width: parent.width
+                                    spacing: 4
+
+                                    Label {
+                                        width: parent.width - units.gu(6.2)
+                                        text: face.name
+                                        font.bold: true
+                                        fontSize: "small"
+                                        elide: Text.ElideRight
+                                        color: sel ? theme.palette.normal.activity : theme.palette.normal.baseText
+                                        anchors.verticalCenter: parent.verticalCenter
+                                    }
+
+                                    Rectangle {
+                                        width: units.gu(5.6)
+                                        height: units.gu(2.4)
+                                        radius: height / 2
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        color: pinned ? Qt.rgba(0.22, 0.74, 0.97, 0.24) : Qt.rgba(0.5, 0.5, 0.5, 0.16)
+                                        border.width: 1
+                                        border.color: pinned ? theme.palette.normal.activity : theme.palette.normal.baseText
+
+                                        Label {
+                                            anchors.centerIn: parent
+                                            text: pinned ? "Swipe" : "Hidden"
+                                            fontSize: "x-small"
+                                            color: pinned ? theme.palette.normal.activity : theme.palette.normal.baseText
+                                        }
+
+                                        MouseArea {
+                                            anchors.fill: parent
+                                            anchors.margins: -4
+                                            onClicked: clockState.toggleFaceEnabled(face.id)
+                                        }
+                                    }
+                                }
+
                                 Label {
                                     text: face.subtitle
                                     fontSize: "x-small"
@@ -317,11 +510,6 @@ Page {
                                     elide: Text.ElideRight
                                     opacity: 0.75
                                 }
-                            }
-
-                            MouseArea {
-                                anchors.fill: parent
-                                onClicked: clockState.faceId = face.id
                             }
                         }
                     }
@@ -337,6 +525,14 @@ Page {
                     onToggled: clockState.editorialStacked = value
                 }
 
+                SettingToggle {
+                    visible: clockState.faceId === "poster"
+                    titleText: "Stacked Poster Numerals"
+                    subtitleText: "Vertical edge-to-edge stack vs wide split columns"
+                    checked: clockState.posterStacked
+                    onToggled: clockState.posterStacked = value
+                }
+
                 Column {
                     visible: clockState.faceId === "flip"
                     width: parent.width
@@ -347,10 +543,57 @@ Page {
                             { id: "charcoal", name: "Matte Charcoal" },
                             { id: "cream", name: "Warm Cream" },
                             { id: "olive", name: "Olive Terminal" },
-                            { id: "crimson", name: "Crimson Night" }
+                            { id: "crimson", name: "Crimson Night" },
+                            { id: "titanium", name: "Brushed Titanium" },
+                            { id: "cobalt", name: "Cobalt Navy" }
                         ]
                         currentId: clockState.flipStyle
                         onPicked: clockState.flipStyle = itemId
+                    }
+                }
+
+                Column {
+                    visible: clockState.faceId === "nixie"
+                    width: parent.width
+                    spacing: units.gu(1)
+                    Label { text: "Nixie Tube Tint"; fontSize: "small" }
+                    ChipSelector {
+                        items: [
+                            { id: "amber", name: "Classic Orange" },
+                            { id: "violet", name: "Violet Plasma" },
+                            { id: "ruby", name: "Ruby Neon" },
+                            { id: "cyan", name: "VFD Cyan" }
+                        ]
+                        currentId: clockState.nixieTint
+                        onPicked: clockState.nixieTint = itemId
+                    }
+                    SettingToggle {
+                        titleText: "Visible Filament Mesh"
+                        subtitleText: "Show wire grid and unlit cathode silhouettes"
+                        checked: clockState.nixieShowMesh
+                        onToggled: clockState.nixieShowMesh = value
+                    }
+                }
+
+                Column {
+                    visible: clockState.faceId === "casio"
+                    width: parent.width
+                    spacing: units.gu(1)
+                    Label { text: "LCD Module Colorway"; fontSize: "small" }
+                    ChipSelector {
+                        items: [
+                            { id: "classic_grey", name: "Classic Green-Grey" },
+                            { id: "gold_lcd", name: "Vintage Gold" },
+                            { id: "negative_blue", name: "Negative Blue" },
+                            { id: "amber_glow", name: "Amber Backlight" }
+                        ]
+                        currentId: clockState.lcdStyle
+                        onPicked: clockState.lcdStyle = itemId
+                    }
+                    SettingToggle {
+                        titleText: "EL Backlight Gradient"
+                        checked: clockState.lcdBacklight
+                        onToggled: clockState.lcdBacklight = value
                     }
                 }
 
@@ -362,15 +605,46 @@ Page {
                     onToggled: clockState.segmentSlant = value
                 }
 
-                SettingSlider {
+                Column {
                     visible: clockState.faceId === "neon"
-                    labelText: "Neon Tube Glow Intensity"
-                    valueText: Math.round(clockState.neonGlowLevel * 100) + "%"
-                    fromValue: 0.1
-                    toValue: 1.0
-                    stepValue: 0.05
-                    currentValue: clockState.neonGlowLevel
-                    onSliderMoved: clockState.neonGlowLevel = val
+                    width: parent.width
+                    spacing: units.gu(1)
+                    Label { text: "Neon Tube Frame"; fontSize: "small" }
+                    ChipSelector {
+                        items: [
+                            { id: "framed", name: "Single Tube" },
+                            { id: "double", name: "Double Border" },
+                            { id: "open", name: "Floating Open" }
+                        ]
+                        currentId: clockState.neonStyle
+                        onPicked: clockState.neonStyle = itemId
+                    }
+                    SettingSlider {
+                        labelText: "Neon Tube Glow Intensity"
+                        valueText: Math.round(clockState.neonGlowLevel * 100) + "%"
+                        fromValue: 0.1
+                        toValue: 1.0
+                        stepValue: 0.05
+                        currentValue: clockState.neonGlowLevel
+                        onSliderMoved: clockState.neonGlowLevel = val
+                    }
+                }
+
+                Column {
+                    visible: clockState.faceId === "terminal"
+                    width: parent.width
+                    spacing: units.gu(1)
+                    SettingToggle {
+                        titleText: "CRT Scanlines"
+                        checked: clockState.terminalScanlines
+                        onToggled: clockState.terminalScanlines = value
+                    }
+                    SettingToggle {
+                        titleText: "Live Telemetry Lines"
+                        subtitleText: "Show day progress bar, weather, and power readout"
+                        checked: clockState.terminalShowTelemetry
+                        onToggled: clockState.terminalShowTelemetry = value
+                    }
                 }
 
                 Column {
@@ -382,10 +656,28 @@ Page {
                         items: [
                             { id: "railway", name: "Swiss Railway" },
                             { id: "dots", name: "Minimal Dots" },
-                            { id: "bauhaus", name: "Bauhaus Numbers" }
+                            { id: "bauhaus", name: "Bauhaus Numbers" },
+                            { id: "roman", name: "Roman Numerals" },
+                            { id: "index", name: "Baton Index" }
                         ]
                         currentId: clockState.analogDialStyle
                         onPicked: clockState.analogDialStyle = itemId
+                    }
+                    Label { text: "Hand Shape"; fontSize: "small" }
+                    ChipSelector {
+                        items: [
+                            { id: "classic", name: "Classic Stick" },
+                            { id: "baton", name: "Dauphine Baton" },
+                            { id: "skeleton", name: "Skeleton Open" }
+                        ]
+                        currentId: clockState.analogHandStyle
+                        onPicked: clockState.analogHandStyle = itemId
+                    }
+                    SettingToggle {
+                        titleText: "Date Aperture Window"
+                        subtitleText: "Show day of month box at 3 o'clock"
+                        checked: clockState.analogShowDateWindow
+                        onToggled: clockState.analogShowDateWindow = value
                     }
                     Label { text: "Second Hand Motion"; fontSize: "small" }
                     ChipSelector {
@@ -396,6 +688,116 @@ Page {
                         ]
                         currentId: clockState.analogSecondsMode
                         onPicked: clockState.analogSecondsMode = itemId
+                    }
+                }
+
+                Column {
+                    visible: clockState.faceId === "chronograph"
+                    width: parent.width
+                    spacing: units.gu(1)
+                    Label { text: "Chronograph Bezel"; fontSize: "small" }
+                    ChipSelector {
+                        items: [
+                            { id: "tachymeter", name: "Tachymeter" },
+                            { id: "compass", name: "Pilot Compass" },
+                            { id: "diver", name: "Diver 60m" }
+                        ]
+                        currentId: clockState.chronoBezelStyle
+                        onPicked: clockState.chronoBezelStyle = itemId
+                    }
+                    Label { text: "Second Hand Motion"; fontSize: "small" }
+                    ChipSelector {
+                        items: [
+                            { id: "smooth", name: "Smooth Sweep" },
+                            { id: "tick", name: "1 Hz Quartz Tick" },
+                            { id: "hidden", name: "Hidden" }
+                        ]
+                        currentId: clockState.analogSecondsMode
+                        onPicked: clockState.analogSecondsMode = itemId
+                    }
+                }
+
+                Column {
+                    visible: clockState.faceId === "radial"
+                    width: parent.width
+                    spacing: units.gu(1)
+                    Label { text: "Rotary Drum Layout"; fontSize: "small" }
+                    ChipSelector {
+                        items: [
+                            { id: "tape", name: "Sliding Tape" },
+                            { id: "rings", name: "Concentric Discs" }
+                        ]
+                        currentId: clockState.drumMode
+                        onPicked: clockState.drumMode = itemId
+                    }
+                }
+
+                Column {
+                    visible: clockState.faceId === "braun"
+                    width: parent.width
+                    spacing: units.gu(1)
+                    Label { text: "Chassis Finish"; fontSize: "small" }
+                    ChipSelector {
+                        items: [
+                            { id: "light_chassis", name: "Warm Matte White" },
+                            { id: "dark_chassis", name: "Matte Charcoal" }
+                        ]
+                        currentId: clockState.braunStyle
+                        onPicked: clockState.braunStyle = itemId
+                    }
+                }
+
+                Column {
+                    visible: clockState.faceId === "orbital"
+                    width: parent.width
+                    spacing: units.gu(1)
+                    SettingToggle {
+                        titleText: "Center Digital Readout"
+                        checked: clockState.orbitalShowCenter
+                        onToggled: clockState.orbitalShowCenter = value
+                    }
+                    SettingToggle {
+                        titleText: "Bold Progress Rings"
+                        checked: clockState.orbitalThickRing
+                        onToggled: clockState.orbitalThickRing = value
+                    }
+                }
+
+                Column {
+                    visible: clockState.faceId === "wallpaper"
+                    width: parent.width
+                    spacing: units.gu(1)
+                    Label { text: "Card Vertical Alignment"; fontSize: "small" }
+                    ChipSelector {
+                        items: [
+                            { id: "center", name: "Centered" },
+                            { id: "top", name: "Top (Show Subject)" },
+                            { id: "bottom", name: "Bottom Docked" }
+                        ]
+                        currentId: clockState.wallpaperAlign
+                        onPicked: clockState.wallpaperAlign = itemId
+                    }
+                }
+
+                SettingToggle {
+                    visible: clockState.faceId === "solar"
+                    titleText: "Show Circadian Sun/Moon Arc"
+                    checked: clockState.solarShowArc
+                    onToggled: clockState.solarShowArc = value
+                }
+
+                Column {
+                    visible: clockState.faceId === "bento"
+                    width: parent.width
+                    spacing: units.gu(1)
+                    Label { text: "Complication Gauge Style"; fontSize: "small" }
+                    ChipSelector {
+                        items: [
+                            { id: "ring", name: "Circular Rings" },
+                            { id: "pill", name: "Progress Bars" }
+                        ]
+                        currentId: clockState.bentoPillStyle
+                        onPicked: clockState.bentoPillStyle = itemId
                     }
                 }
 
@@ -422,7 +824,7 @@ Page {
                 spacing: units.gu(1.2)
                 visible: settingsPage.activeTab === 1
 
-                SectionTitle { text: "Color Themes (12 Presets)" }
+                SectionTitle { text: "Color Themes (" + Helpers.THEMES.length + " Presets)" }
 
                 Flow {
                     width: parent.width
@@ -477,6 +879,22 @@ Page {
                     subtitleText: "Tint minutes with secondary palette color"
                     checked: clockState.dualToneDigits
                     onToggled: clockState.dualToneDigits = value
+                }
+
+                SectionTitle { text: "Card & Surface Style" }
+
+                ChipSelector {
+                    items: Helpers.SURFACE_STYLES
+                    currentId: clockState.surfaceStyle
+                    onPicked: clockState.surfaceStyle = itemId
+                }
+
+                SectionTitle { text: "Typography Digit Finish" }
+
+                ChipSelector {
+                    items: Helpers.DIGIT_FINISHES
+                    currentId: clockState.digitFinish
+                    onPicked: clockState.digitFinish = itemId
                 }
 
                 SettingToggle {
@@ -1016,24 +1434,7 @@ Page {
                 Button {
                     text: "Reset Preferences to Defaults"
                     color: theme.palette.normal.negative
-                    onClicked: {
-                        clockState.faceId = "editorial";
-                        clockState.themeId = "amber_desk";
-                        clockState.use24h = true;
-                        clockState.leadingZero = true;
-                        clockState.showSeconds = true;
-                        clockState.blinkColon = true;
-                        clockState.fontFamily = "Ubuntu Sans";
-                        clockState.clockScale = 1.0;
-                        clockState.editorialStacked = false;
-                        clockState.dualToneDigits = true;
-                        clockState.bgMode = "rings";
-                        clockState.layoutMode = "split";
-                        clockState.orientationMode = "auto";
-                        clockState.dimmerLevel = 0.0;
-                        clockState.manualNightMode = false;
-                        clockState.keepScreenOn = true;
-                    }
+                    onClicked: clockState.resetDefaults()
                 }
             }
         }

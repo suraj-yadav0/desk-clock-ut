@@ -14,7 +14,7 @@ Lomiri.Page {
     property var weatherService
     property bool hudVisible: true
 
-    signal openSettingsRequested()
+    signal openSettingsRequested(int initialTab)
 
     function showHudTemporarily() {
         hudVisible = true;
@@ -87,7 +87,7 @@ Lomiri.Page {
                 hudVisible: deskPage.hudVisible
                 onOpenSettingsRequested: {
                     deskPage.showHudTemporarily();
-                    deskPage.openSettingsRequested();
+                    deskPage.openSettingsRequested(0);
                 }
             }
 
@@ -105,6 +105,8 @@ Lomiri.Page {
                 FaceContainer {
                     id: faceHost
                     clockState: deskPage.clockState
+                    weatherService: deskPage.weatherService
+                    powerAndSensors: deskPage.powerAndSensors
                     compactMode: stage.showWidgets
 
                     x: 0
@@ -141,31 +143,89 @@ Lomiri.Page {
 
                 Row {
                     anchors.centerIn: parent
-                    spacing: units.gu(2)
+                    spacing: units.gu(1.8)
 
-                    // Face page dots (tap to jump to any of 9 faces)
+                    // Scalable prev/next + active face pill switcher
                     Row {
+                        id: facePager
                         anchors.verticalCenter: parent.verticalCenter
-                        spacing: units.gu(0.8)
+                        spacing: units.gu(0.6)
+                        readonly property var faceIds: clockState ? clockState.activeFacesList : ["editorial"]
+                        readonly property int curIdx: Math.max(0, faceIds.indexOf(clockState ? clockState.faceId : "editorial"))
+                        readonly property string curName: clockState ? Helpers.findFace(clockState.faceId).name : "Editorial"
 
-                        Repeater {
-                            model: Helpers.FACES.length
-                            Rectangle {
-                                property bool cur: clockState && clockState.faceId === Helpers.FACES[index].id
-                                width: cur ? units.gu(2.4) : units.gu(1.0)
-                                height: units.gu(1.0)
-                                radius: height / 2
-                                color: cur ? (clockState ? clockState.effectiveAccent : "#FFB347") : (clockState ? clockState.effectiveFg : "#FFFFFF")
-                                opacity: cur ? 1.0 : 0.3
-                                Behavior on width { NumberAnimation { duration: 150 } }
-
-                                MouseArea {
-                                    anchors.fill: parent
-                                    anchors.margins: -units.gu(0.6)
-                                    onClicked: {
-                                        clockState.faceId = Helpers.FACES[index].id;
-                                        deskPage.showHudTemporarily();
+                        Rectangle {
+                            width: units.gu(3.8)
+                            height: units.gu(3.8)
+                            radius: width / 2
+                            color: Helpers.rgba(clockState ? clockState.effectiveFg : "#FFFFFF", 0.12)
+                            visible: facePager.faceIds.length > 1
+                            Lomiri.Icon {
+                                anchors.centerIn: parent
+                                width: units.gu(1.9)
+                                height: units.gu(1.9)
+                                name: "go-previous"
+                                color: clockState ? clockState.effectiveFg : "#FFFFFF"
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: {
+                                    var ids = facePager.faceIds;
+                                    if (ids.length > 1) {
+                                        clockState.faceId = ids[(facePager.curIdx - 1 + ids.length) % ids.length];
                                     }
+                                    deskPage.showHudTemporarily();
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            height: units.gu(3.8)
+                            width: facePillLbl.implicitWidth + units.gu(2.6)
+                            radius: height / 2
+                            color: Helpers.rgba(clockState ? clockState.effectiveAccent : "#FFB347", 0.2)
+                            border.width: 1
+                            border.color: Helpers.rgba(clockState ? clockState.effectiveAccent : "#FFB347", 0.4)
+
+                            Text {
+                                id: facePillLbl
+                                anchors.centerIn: parent
+                                text: facePager.curName + "  " + (facePager.curIdx + 1) + "/" + facePager.faceIds.length
+                                color: clockState ? clockState.effectiveFg : "#FFFFFF"
+                                font.pixelSize: units.dp(12)
+                                font.bold: true
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: {
+                                    deskPage.showHudTemporarily();
+                                    deskPage.openSettingsRequested(0);
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            width: units.gu(3.8)
+                            height: units.gu(3.8)
+                            radius: width / 2
+                            color: Helpers.rgba(clockState ? clockState.effectiveFg : "#FFFFFF", 0.12)
+                            visible: facePager.faceIds.length > 1
+                            Lomiri.Icon {
+                                anchors.centerIn: parent
+                                width: units.gu(1.9)
+                                height: units.gu(1.9)
+                                name: "go-next"
+                                color: clockState ? clockState.effectiveFg : "#FFFFFF"
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: {
+                                    var ids = facePager.faceIds;
+                                    if (ids.length > 1) {
+                                        clockState.faceId = ids[(facePager.curIdx + 1) % ids.length];
+                                    }
+                                    deskPage.showHudTemporarily();
                                 }
                             }
                         }
@@ -255,7 +315,7 @@ Lomiri.Page {
                         }
                         MouseArea {
                             anchors.fill: parent
-                            onClicked: deskPage.openSettingsRequested()
+                            onClicked: deskPage.openSettingsRequested(0)
                         }
                     }
                 }

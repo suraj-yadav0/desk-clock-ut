@@ -2,6 +2,7 @@ import QtQuick 2.15
 import QtTest 1.15
 import Lomiri.Components 1.3
 import "../../qml"
+import "../../qml/components"
 import "../../qml/faces"
 import "../../qml/widgets"
 import "../../qml/settings"
@@ -12,6 +13,10 @@ MainView {
     applicationName: "desk-clock.surajyadav"
     width: 820
     height: 400
+
+    FontRegistry {
+        id: fonts
+    }
 
     ClockState {
         id: state
@@ -27,11 +32,19 @@ MainView {
         clockState: state
     }
 
+    BackgroundEngine {
+        id: bg
+        anchors.fill: parent
+        clockState: state
+    }
+
     FaceContainer {
         id: faces
         width: 440
         height: 360
         clockState: state
+        weatherService: weather
+        powerAndSensors: power
     }
 
     WidgetSlot {
@@ -127,10 +140,11 @@ MainView {
             compare(storm.icon, "weather-storm-symbolic");
         }
 
-        function test_07_cycle_all_nine_faces_and_widgets() {
+        function test_07_cycle_all_faces_and_widgets() {
+            verify(Helpers.FACES.length >= 19);
             for (var i = 0; i < Helpers.FACES.length; i++) {
                 state.faceId = Helpers.FACES[i].id;
-                wait(40);
+                wait(45);
                 compare(state.faceId, Helpers.FACES[i].id);
             }
             for (var w = 0; w < state.enabledWidgets.length; w++) {
@@ -138,6 +152,56 @@ MainView {
                 wait(30);
                 compare(state.activeWidgetIndex, w);
             }
+        }
+
+        function test_07b_themes_presets_backgrounds_and_surfaces() {
+            verify(Helpers.THEMES.length >= 22);
+            for (var t = 0; t < Helpers.THEMES.length; t++) {
+                state.themeId = Helpers.THEMES[t].id;
+                compare(state.activeTheme.id, Helpers.THEMES[t].id);
+            }
+
+            for (var b = 0; b < Helpers.BACKGROUNDS.length; b++) {
+                state.bgMode = Helpers.BACKGROUNDS[b].id;
+                wait(20);
+                compare(state.bgMode, Helpers.BACKGROUNDS[b].id);
+            }
+
+            for (var s = 0; s < Helpers.SURFACE_STYLES.length; s++) {
+                state.surfaceStyle = Helpers.SURFACE_STYLES[s].id;
+                compare(state.surfaceStyle, Helpers.SURFACE_STYLES[s].id);
+            }
+
+            for (var f = 0; f < Helpers.DIGIT_FINISHES.length; f++) {
+                state.digitFinish = Helpers.DIGIT_FINISHES[f].id;
+                compare(state.digitFinish, Helpers.DIGIT_FINISHES[f].id);
+            }
+
+            for (var p = 0; p < Helpers.STYLE_PRESETS.length; p++) {
+                var preset = Helpers.STYLE_PRESETS[p];
+                state.applyPreset(preset.id);
+                wait(25);
+                compare(state.faceId, preset.faceId);
+                compare(state.themeId, preset.themeId);
+                compare(state.bgMode, preset.bgMode);
+            }
+
+            var dawnSky = Helpers.circadianSkyColors(new Date(2026, 11, 22, 6, 30, 0));
+            compare(dawnSky.phase, "Dawn");
+            var nightSky = Helpers.circadianSkyColors(new Date(2026, 11, 22, 23, 0, 0));
+            compare(nightSky.phase, "Night");
+        }
+
+        function test_07c_enabled_faces_toggling() {
+            state.enableAllFaces();
+            compare(state.enabledFaces.length, Helpers.FACES.length);
+            state.toggleFaceEnabled("binary");
+            compare(state.enabledFaces.indexOf("binary"), -1);
+            state.faceId = "binary";
+            verify(state.activeFacesList.indexOf("binary") >= 0);
+            state.resetDefaults();
+            compare(state.enabledFaces.length, Helpers.FACES.length);
+            compare(state.faceId, "editorial");
         }
 
         function test_08_software_rotation_angles() {
@@ -164,6 +228,20 @@ MainView {
                 obj.activeTab = t;
                 wait(20);
             }
+            obj.activeTab = 0;
+            var cats = Helpers.FACE_CATEGORIES;
+            for (var c = 0; c < cats.length; c++) {
+                obj.selectedFaceCategory = cats[c].id;
+                wait(15);
+            }
+            obj.selectedFaceCategory = "all";
+            state.faceId = "nixie";
+            wait(25);
+            state.faceId = "chronograph";
+            wait(25);
+            state.faceId = "bento";
+            wait(25);
+            state.resetDefaults();
         }
 
         function test_10_desk_view_and_photo_dialog_instantiation() {

@@ -6,6 +6,8 @@ Item {
     id: pomoRoot
     property var clockState
     property var powerAndSensors
+    property bool isNarrowRail: false
+    property bool isShortRail: false
 
     property string phase: "focus" // "focus", "short", "long"
     property int totalSeconds: (clockState ? clockState.pomodoroFocusMin : 25) * 60
@@ -78,50 +80,19 @@ Item {
         function onEffectiveAccentChanged() { ringCanvas.requestPaint(); }
     }
 
-    Column {
+    readonly property bool horizontalLayout: isShortRail && width >= units.gu(28)
+
+    Item {
         anchors.fill: parent
-        spacing: Math.max(8, height * 0.04)
-
-        // Phase selector pills
-        Row {
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: units.gu(0.8)
-
-            Repeater {
-                model: [
-                    { id: "focus", label: "Focus" },
-                    { id: "short", label: "Break" },
-                    { id: "long", label: "Long" }
-                ]
-                Rectangle {
-                    property bool active: pomoRoot.phase === modelData.id
-                    height: units.gu(3.4)
-                    width: lbl.implicitWidth + units.gu(2.2)
-                    radius: height / 2
-                    color: active ? clockState.effectiveAccent : Helpers.rgba(clockState.effectiveFg, 0.08)
-
-                    Text {
-                        id: lbl
-                        anchors.centerIn: parent
-                        text: modelData.label
-                        color: active ? (clockState.effectiveLightTheme ? "#FFFFFF" : "#0B0F17") : clockState.effectiveFg
-                        font.pixelSize: units.dp(12)
-                        font.bold: active
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        enabled: !clockState.touchLocked
-                        onClicked: pomoRoot.switchPhase(modelData.id)
-                    }
-                }
-            }
-        }
 
         // Progress ring + countdown
         Item {
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.min(parent.width * 0.65, Math.max(units.gu(11), pomoRoot.height * 0.45))
+            id: ringBox
+            x: pomoRoot.horizontalLayout ? units.gu(0.5) : (parent.width - width) / 2
+            y: pomoRoot.horizontalLayout ? (parent.height - height) / 2 : (phaseRow.height + units.gu(0.9))
+            width: pomoRoot.horizontalLayout
+                ? Math.min(pomoRoot.height * 0.92, pomoRoot.width * 0.4)
+                : Math.min(parent.width * 0.68, Math.max(units.gu(10), pomoRoot.height * 0.44))
             height: width
 
             Canvas {
@@ -134,6 +105,7 @@ Item {
                     var cx = width / 2;
                     var cy = height / 2;
                     var r = Math.min(cx, cy) - 6;
+                    if (r <= 2) return;
                     ctx.beginPath();
                     ctx.arc(cx, cy, r, 0, Math.PI * 2);
                     ctx.strokeStyle = Helpers.rgbaCss(clockState.effectiveFg, 0.14);
@@ -161,7 +133,7 @@ Item {
                     text: Helpers.formatDuration(pomoRoot.remainingSeconds)
                     color: clockState.effectiveFg
                     font.family: "Ubuntu Sans Mono"
-                    font.pixelSize: Math.max(units.dp(18), parent.parent.width * 0.23)
+                    font.pixelSize: Math.max(units.dp(16), ringBox.width * 0.22)
                     font.bold: true
                 }
 
@@ -170,35 +142,77 @@ Item {
                     text: "Sessions: " + clockState.pomodoroCompleted
                     color: clockState.effectiveFg
                     opacity: 0.62
-                    font.pixelSize: units.dp(11)
+                    font.pixelSize: units.dp(10.5)
+                }
+            }
+        }
+
+        // Phase selector pills
+        Row {
+            id: phaseRow
+            x: pomoRoot.horizontalLayout ? (ringBox.x + ringBox.width + (parent.width - ringBox.x - ringBox.width - width) / 2) : (parent.width - width) / 2
+            y: pomoRoot.horizontalLayout ? Math.max(0, (parent.height - (height + btnRow.height + units.gu(1.2))) / 2) : 0
+            spacing: units.gu(0.5)
+
+            Repeater {
+                model: [
+                    { id: "focus", label: "Focus" },
+                    { id: "short", label: "Break" },
+                    { id: "long", label: "Long" }
+                ]
+                Rectangle {
+                    property bool active: pomoRoot.phase === modelData.id
+                    height: units.gu(3.1)
+                    width: Math.min((pomoRoot.horizontalLayout ? (pomoRoot.width - ringBox.width - units.gu(2.5)) : pomoRoot.width) / 3.2, lbl.implicitWidth + units.gu(1.8))
+                    radius: height / 2
+                    color: active ? clockState.effectiveAccent : Helpers.rgba(clockState.effectiveFg, 0.08)
+
+                    Text {
+                        id: lbl
+                        anchors.centerIn: parent
+                        text: modelData.label
+                        color: active ? (clockState.effectiveLightTheme ? "#FFFFFF" : "#0B0F17") : clockState.effectiveFg
+                        font.pixelSize: units.dp(11.5)
+                        font.bold: active
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: !clockState.touchLocked
+                        onClicked: pomoRoot.switchPhase(modelData.id)
+                    }
                 }
             }
         }
 
         // Play/Pause & Reset buttons
         Row {
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: units.gu(1.5)
+            id: btnRow
+            x: pomoRoot.horizontalLayout ? (ringBox.x + ringBox.width + (parent.width - ringBox.x - ringBox.width - width) / 2) : (parent.width - width) / 2
+            y: pomoRoot.horizontalLayout ? (phaseRow.y + phaseRow.height + units.gu(1.2)) : (ringBox.y + ringBox.height + units.gu(0.9))
+            spacing: units.gu(0.8)
+
+            readonly property real availW: pomoRoot.horizontalLayout ? (pomoRoot.width - ringBox.width - units.gu(2)) : pomoRoot.width
 
             Rectangle {
-                width: units.gu(10.5)
-                height: units.gu(3.8)
+                width: Math.min(units.gu(10), (parent.availW - units.gu(0.8)) * 0.54)
+                height: units.gu(3.6)
                 radius: height / 2
                 color: clockState.effectiveAccent
 
                 Row {
                     anchors.centerIn: parent
-                    spacing: units.gu(0.5)
+                    spacing: units.gu(0.4)
                     Lomiri.Icon {
-                        width: units.gu(1.8)
-                        height: units.gu(1.8)
+                        width: units.gu(1.6)
+                        height: units.gu(1.6)
                         name: pomoRoot.running ? "media-playback-pause" : "media-playback-start"
                         color: clockState.effectiveLightTheme ? "#FFFFFF" : "#0B0F17"
                     }
                     Text {
                         text: pomoRoot.running ? "Pause" : "Start"
                         color: clockState.effectiveLightTheme ? "#FFFFFF" : "#0B0F17"
-                        font.pixelSize: units.dp(13)
+                        font.pixelSize: units.dp(12.5)
                         font.bold: true
                     }
                 }
@@ -214,8 +228,8 @@ Item {
             }
 
             Rectangle {
-                width: units.gu(8.5)
-                height: units.gu(3.8)
+                width: Math.min(units.gu(8.2), (parent.availW - units.gu(0.8)) * 0.46)
+                height: units.gu(3.6)
                 radius: height / 2
                 color: Helpers.rgba(clockState.effectiveFg, 0.1)
 
@@ -223,7 +237,7 @@ Item {
                     anchors.centerIn: parent
                     text: "Reset"
                     color: clockState.effectiveFg
-                    font.pixelSize: units.dp(13)
+                    font.pixelSize: units.dp(12.5)
                 }
 
                 MouseArea {

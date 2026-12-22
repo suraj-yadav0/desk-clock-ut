@@ -5,6 +5,8 @@ import "../ClockHelpers.js" as Helpers
 Item {
     id: noteRoot
     property var clockState
+    property bool isNarrowRail: false
+    property bool isShortRail: false
 
     readonly property var checklist: {
         try {
@@ -23,12 +25,12 @@ Item {
 
     Column {
         anchors.fill: parent
-        spacing: units.gu(1.2)
+        spacing: noteRoot.isShortRail ? units.gu(0.7) : units.gu(1.0)
 
         Rectangle {
             width: parent.width
-            height: Math.max(units.gu(6.5), noteTxt.implicitHeight + units.gu(2.2))
-            radius: units.gu(1.4)
+            height: Math.max(noteRoot.isShortRail ? units.gu(4.6) : units.gu(6.0), noteTxt.implicitHeight + units.gu(1.8))
+            radius: units.gu(1.2)
             color: Helpers.rgba(clockState.effectiveAccent, 0.1)
             border.width: 1
             border.color: Helpers.rgba(clockState.effectiveAccent, 0.22)
@@ -36,41 +38,41 @@ Item {
             Text {
                 id: noteTxt
                 anchors.fill: parent
-                anchors.margins: units.gu(1.2)
+                anchors.margins: units.gu(1.0)
                 text: clockState.deskNoteText
                 color: clockState.effectiveFg
                 wrapMode: Text.Wrap
-                maximumLineCount: 3
+                maximumLineCount: noteRoot.isShortRail ? 2 : 3
                 elide: Text.ElideRight
                 font.family: clockState.fontFamily
-                font.pixelSize: units.dp(14)
+                font.pixelSize: noteRoot.isNarrowRail ? units.dp(13) : units.dp(14)
                 verticalAlignment: Text.AlignVCenter
             }
         }
 
         Column {
             width: parent.width
-            spacing: units.gu(0.8)
+            spacing: noteRoot.isShortRail ? units.gu(0.5) : units.gu(0.7)
 
             Repeater {
-                model: Math.min(4, noteRoot.checklist.length)
+                model: Math.min(noteRoot.isShortRail ? 2 : 4, noteRoot.checklist.length)
                 Rectangle {
                     property var itemData: noteRoot.checklist[index]
                     width: parent.width
-                    height: units.gu(4.2)
-                    radius: units.gu(1)
+                    height: noteRoot.isShortRail ? units.gu(3.5) : units.gu(4.0)
+                    radius: units.gu(0.9)
                     color: Helpers.rgba(clockState.effectiveFg, 0.06)
 
                     Row {
                         anchors.fill: parent
-                        anchors.leftMargin: units.gu(1.2)
-                        anchors.rightMargin: units.gu(1.2)
-                        spacing: units.gu(1)
+                        anchors.leftMargin: units.gu(1.0)
+                        anchors.rightMargin: units.gu(1.0)
+                        spacing: units.gu(0.8)
 
                         Rectangle {
-                            width: units.gu(2.2)
-                            height: units.gu(2.2)
-                            radius: units.gu(0.6)
+                            width: units.gu(2.0)
+                            height: units.gu(2.0)
+                            radius: units.gu(0.5)
                             anchors.verticalCenter: parent.verticalCenter
                             color: itemData.done ? clockState.effectiveAccent : "transparent"
                             border.width: 1.5
@@ -78,8 +80,8 @@ Item {
 
                             Lomiri.Icon {
                                 anchors.centerIn: parent
-                                width: units.gu(1.5)
-                                height: units.gu(1.5)
+                                width: units.gu(1.4)
+                                height: units.gu(1.4)
                                 name: "tick"
                                 visible: !!itemData.done
                                 color: clockState.effectiveLightTheme ? "#FFFFFF" : "#0B0F17"
@@ -88,13 +90,13 @@ Item {
 
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
-                            width: parent.width - units.gu(3.6)
+                            width: parent.width - units.gu(3.2)
                             text: itemData.text
                             color: clockState.effectiveFg
                             opacity: itemData.done ? 0.45 : 0.92
                             font.strikeout: !!itemData.done
                             font.family: clockState.fontFamily
-                            font.pixelSize: units.dp(14)
+                            font.pixelSize: noteRoot.isNarrowRail ? units.dp(13) : units.dp(14)
                             elide: Text.ElideRight
                         }
                     }

@@ -10,10 +10,15 @@ Item {
     property var weatherService
     property var powerAndSensors
 
+    signal collapseRequested()
+
+    readonly property bool isNarrowRail: width < units.gu(34)
+    readonly property bool isShortRail: height < units.gu(26)
+
     SurfaceFrame {
         anchors.fill: parent
         clockState: slotRoot.clockState
-        cornerRadius: units.gu(2.4)
+        cornerRadius: (isNarrowRail || isShortRail) ? units.gu(1.8) : units.gu(2.4)
     }
 
     property bool _syncing: false
@@ -35,51 +40,63 @@ Item {
         return "SystemPowerWidget.qml";
     }
 
+    function snapCurrentView() {
+        if (widgetSwipe.contentItem && typeof widgetSwipe.contentItem.positionViewAtIndex === "function" && widgetSwipe.currentIndex >= 0) {
+            widgetSwipe.contentItem.positionViewAtIndex(widgetSwipe.currentIndex, ListView.SnapPosition);
+        }
+    }
+
     function syncIndex() {
         if (!clockState || widgetSwipe.count === 0) return;
         var target = Math.max(0, Math.min(widgetSwipe.count - 1, clockState.activeWidgetIndex));
         if (widgetSwipe.currentIndex !== target) {
+            var bigJump = Math.abs(widgetSwipe.currentIndex - target) > 1;
             _syncing = true;
             widgetSwipe.currentIndex = target;
+            if (bigJump) snapCurrentView();
             _syncing = false;
         }
     }
 
     Column {
+        id: colLayout
         anchors.fill: parent
-        anchors.margins: units.gu(1.8)
-        spacing: units.gu(1.2)
+        anchors.margins: (slotRoot.isNarrowRail || slotRoot.isShortRail) ? units.gu(1.2) : units.gu(1.8)
+        spacing: (slotRoot.isNarrowRail || slotRoot.isShortRail) ? units.gu(0.8) : units.gu(1.2)
 
         // Top widget navigation bar
         Row {
             id: widgetHeader
             width: parent.width
-            height: units.gu(3.2)
+            height: (slotRoot.isNarrowRail || slotRoot.isShortRail) ? units.gu(2.8) : units.gu(3.2)
+            spacing: units.gu(0.4)
 
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - units.gu(9)
+                width: Math.max(0, parent.width - navControls.width - parent.spacing)
                 text: {
-                    var list = clockState.enabledWidgets;
+                    var list = clockState ? clockState.enabledWidgets : [];
+                    if (list.length === 0) return "";
                     var idx = Math.max(0, Math.min(list.length - 1, widgetSwipe.currentIndex));
                     return slotRoot.widgetTitle(list[idx]).toUpperCase();
                 }
                 color: clockState.effectiveAccent
                 font.family: clockState.fontFamily
-                font.pixelSize: units.dp(13)
+                font.pixelSize: slotRoot.isNarrowRail ? units.dp(11.5) : units.dp(13)
                 font.bold: true
-                font.letterSpacing: 1.3
+                font.letterSpacing: 1.1
                 elide: Text.ElideRight
             }
 
             Row {
+                id: navControls
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: units.gu(0.8)
-                visible: clockState.enabledWidgets.length > 1
+                spacing: units.gu(0.4)
 
                 MouseArea {
-                    width: units.gu(3.8)
-                    height: units.gu(3.2)
+                    width: units.gu(3.0)
+                    height: widgetHeader.height
+                    visible: clockState && clockState.enabledWidgets.length > 1
                     enabled: !clockState.touchLocked
                     onClicked: {
                         var n = widgetSwipe.count;
@@ -87,8 +104,8 @@ Item {
                     }
                     Lomiri.Icon {
                         anchors.centerIn: parent
-                        width: units.gu(2)
-                        height: units.gu(2)
+                        width: units.gu(1.8)
+                        height: units.gu(1.8)
                         name: "go-previous"
                         color: clockState.effectiveFg
                         opacity: 0.78
@@ -96,8 +113,9 @@ Item {
                 }
 
                 MouseArea {
-                    width: units.gu(3.8)
-                    height: units.gu(3.2)
+                    width: units.gu(3.0)
+                    height: widgetHeader.height
+                    visible: clockState && clockState.enabledWidgets.length > 1
                     enabled: !clockState.touchLocked
                     onClicked: {
                         var n = widgetSwipe.count;
@@ -105,11 +123,26 @@ Item {
                     }
                     Lomiri.Icon {
                         anchors.centerIn: parent
-                        width: units.gu(2)
-                        height: units.gu(2)
+                        width: units.gu(1.8)
+                        height: units.gu(1.8)
                         name: "go-next"
                         color: clockState.effectiveFg
                         opacity: 0.78
+                    }
+                }
+
+                MouseArea {
+                    width: units.gu(3.0)
+                    height: widgetHeader.height
+                    enabled: clockState ? !clockState.touchLocked : true
+                    onClicked: slotRoot.collapseRequested()
+                    Lomiri.Icon {
+                        anchors.centerIn: parent
+                        width: units.gu(1.7)
+                        height: units.gu(1.7)
+                        name: "view-fullscreen"
+                        color: clockState.effectiveFg
+                        opacity: 0.72
                     }
                 }
             }
@@ -119,9 +152,22 @@ Item {
         Controls.SwipeView {
             id: widgetSwipe
             width: parent.width
-            height: parent.height - widgetHeader.height - dotsRow.height - units.gu(2.4)
+            readonly property bool showDots: clockState && clockState.enabledWidgets.length > 1
+            height: Math.max(0, parent.height - widgetHeader.height - colLayout.spacing - (showDots ? (dotsRow.height + colLayout.spacing) : 0))
             clip: true
             interactive: !clockState.touchLocked
+
+            onWidthChanged: if (!contentItem || !contentItem.moving) slotRoot.snapCurrentView()
+            onHeightChanged: if (!contentItem || !contentItem.moving) slotRoot.snapCurrentView()
+
+            Connections {
+                target: widgetSwipe.contentItem || null
+                function onMovingChanged() {
+                    if (widgetSwipe.contentItem && !widgetSwipe.contentItem.moving) {
+                        slotRoot.snapCurrentView();
+                    }
+                }
+            }
 
             onCurrentIndexChanged: {
                 if (_syncing || !clockState) return;
@@ -131,11 +177,23 @@ Item {
             Repeater {
                 model: clockState.enabledWidgets
                 Loader {
+                    clip: true
+                    onItemChanged: {
+                        if (!item) return;
+                        if (item.hasOwnProperty("isNarrowRail")) {
+                            item.isNarrowRail = Qt.binding(function() { return slotRoot.isNarrowRail; });
+                        }
+                        if (item.hasOwnProperty("isShortRail")) {
+                            item.isShortRail = Qt.binding(function() { return slotRoot.isShortRail; });
+                        }
+                    }
                     Component.onCompleted: {
                         setSource(slotRoot.widgetSource(modelData), {
                             clockState: slotRoot.clockState,
                             weatherService: slotRoot.weatherService,
-                            powerAndSensors: slotRoot.powerAndSensors
+                            powerAndSensors: slotRoot.powerAndSensors,
+                            isNarrowRail: slotRoot.isNarrowRail,
+                            isShortRail: slotRoot.isShortRail
                         });
                     }
                 }
@@ -146,15 +204,15 @@ Item {
         Row {
             id: dotsRow
             anchors.horizontalCenter: parent.horizontalCenter
-            spacing: units.gu(0.8)
-            height: units.gu(1)
-            visible: widgetSwipe.count > 1
+            spacing: units.gu(0.6)
+            height: units.gu(0.8)
+            visible: widgetSwipe.showDots
 
             Repeater {
-                model: widgetSwipe.count
+                model: clockState ? clockState.enabledWidgets.length : 0
                 Rectangle {
-                    width: index === widgetSwipe.currentIndex ? units.gu(2.2) : units.gu(0.8)
-                    height: units.gu(0.8)
+                    width: index === widgetSwipe.currentIndex ? units.gu(2.0) : units.gu(0.7)
+                    height: units.gu(0.7)
                     radius: height / 2
                     color: index === widgetSwipe.currentIndex ? clockState.effectiveAccent : clockState.effectiveFg
                     opacity: index === widgetSwipe.currentIndex ? 1.0 : 0.25

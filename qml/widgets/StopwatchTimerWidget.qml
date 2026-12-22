@@ -6,6 +6,8 @@ Item {
     id: stRoot
     property var clockState
     property var powerAndSensors
+    property bool isNarrowRail: false
+    property bool isShortRail: false
 
     property string mode: "timer" // "timer" or "stopwatch"
 
@@ -81,12 +83,12 @@ Item {
 
     Column {
         anchors.fill: parent
-        spacing: Math.max(8, height * 0.04)
+        spacing: Math.max(6, height * 0.035)
 
         // Sub-mode switcher
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
-            spacing: units.gu(1)
+            spacing: units.gu(0.8)
 
             Repeater {
                 model: [
@@ -95,8 +97,8 @@ Item {
                 ]
                 Rectangle {
                     property bool active: stRoot.mode === modelData.id
-                    height: units.gu(3.4)
-                    width: lbl.implicitWidth + units.gu(2.4)
+                    height: stRoot.isShortRail ? units.gu(2.9) : units.gu(3.2)
+                    width: Math.min((stRoot.width - units.gu(0.8)) / 2, lbl.implicitWidth + (stRoot.isNarrowRail ? units.gu(1.6) : units.gu(2.4)))
                     radius: height / 2
                     color: active ? clockState.effectiveAccent : Helpers.rgba(clockState.effectiveFg, 0.08)
 
@@ -105,7 +107,7 @@ Item {
                         anchors.centerIn: parent
                         text: modelData.label
                         color: active ? (clockState.effectiveLightTheme ? "#FFFFFF" : "#0B0F17") : clockState.effectiveFg
-                        font.pixelSize: units.dp(12)
+                        font.pixelSize: stRoot.isNarrowRail ? units.dp(11) : units.dp(12)
                         font.bold: active
                     }
 
@@ -121,7 +123,7 @@ Item {
         // Countdown view
         Column {
             width: parent.width
-            spacing: units.gu(1.2)
+            spacing: stRoot.isShortRail ? units.gu(0.7) : units.gu(1.0)
             visible: stRoot.mode === "timer"
 
             Text {
@@ -129,21 +131,24 @@ Item {
                 text: Helpers.formatDuration(stRoot.timerRemainingSec)
                 color: clockState.effectiveFg
                 font.family: "Ubuntu Sans Mono"
-                font.pixelSize: Math.max(units.dp(28), Math.min(units.dp(44), stRoot.height * 0.22))
+                font.pixelSize: Math.max(units.dp(24), Math.min(units.dp(40), stRoot.height * 0.21))
                 font.bold: true
             }
 
-            Row {
+            Grid {
+                id: presetGrid
+                width: Math.min(parent.width, columns === 6 ? units.gu(31) : parent.width)
                 anchors.horizontalCenter: parent.horizontalCenter
-                spacing: units.gu(0.8)
+                columns: (stRoot.isNarrowRail || stRoot.width < units.gu(30)) ? 3 : 6
+                spacing: units.gu(0.6)
 
                 Repeater {
                     model: [1, 3, 5, 10, 15, 30]
                     Rectangle {
                         property bool sel: stRoot.presetMinutes === modelData
-                        width: units.gu(4.4)
-                        height: units.gu(3.2)
-                        radius: units.gu(1)
+                        width: (presetGrid.width - (presetGrid.columns - 1) * presetGrid.spacing) / presetGrid.columns
+                        height: stRoot.isShortRail ? units.gu(2.8) : units.gu(3.1)
+                        radius: units.gu(0.9)
                         color: sel ? Helpers.rgba(clockState.effectiveAccent, 0.24)
                                    : Helpers.rgba(clockState.effectiveFg, 0.08)
 
@@ -166,11 +171,11 @@ Item {
 
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
-                spacing: units.gu(1.2)
+                spacing: units.gu(0.8)
 
                 Rectangle {
-                    width: units.gu(10)
-                    height: units.gu(3.8)
+                    width: Math.min(units.gu(10), (stRoot.width - units.gu(0.8)) * 0.54)
+                    height: stRoot.isShortRail ? units.gu(3.2) : units.gu(3.6)
                     radius: height / 2
                     color: clockState.effectiveAccent
                     Text {
@@ -191,8 +196,8 @@ Item {
                 }
 
                 Rectangle {
-                    width: units.gu(8.5)
-                    height: units.gu(3.8)
+                    width: Math.min(units.gu(8.5), (stRoot.width - units.gu(0.8)) * 0.46)
+                    height: stRoot.isShortRail ? units.gu(3.2) : units.gu(3.6)
                     radius: height / 2
                     color: Helpers.rgba(clockState.effectiveFg, 0.1)
                     Text {
@@ -213,7 +218,7 @@ Item {
         // Stopwatch view
         Column {
             width: parent.width
-            spacing: units.gu(1)
+            spacing: stRoot.isShortRail ? units.gu(0.7) : units.gu(1.0)
             visible: stRoot.mode === "stopwatch"
 
             Text {
@@ -221,24 +226,26 @@ Item {
                 text: stRoot.formatStopwatch(stRoot.swElapsedMs)
                 color: clockState.effectiveFg
                 font.family: "Ubuntu Sans Mono"
-                font.pixelSize: Math.max(units.dp(26), Math.min(units.dp(40), stRoot.height * 0.2))
+                font.pixelSize: Math.max(units.dp(24), Math.min(units.dp(38), stRoot.height * 0.2))
                 font.bold: true
             }
 
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
-                spacing: units.gu(1)
+                spacing: units.gu(0.6)
+
+                readonly property real btnW: Math.min(units.gu(8.4), (stRoot.width - units.gu(1.2)) / 3)
 
                 Rectangle {
-                    width: units.gu(9)
-                    height: units.gu(3.6)
+                    width: parent.btnW
+                    height: stRoot.isShortRail ? units.gu(3.2) : units.gu(3.6)
                     radius: height / 2
                     color: clockState.effectiveAccent
                     Text {
                         anchors.centerIn: parent
                         text: stRoot.swRunning ? "Pause" : "Start"
                         color: clockState.effectiveLightTheme ? "#FFFFFF" : "#0B0F17"
-                        font.pixelSize: units.dp(13)
+                        font.pixelSize: units.dp(12.5)
                         font.bold: true
                     }
                     MouseArea {
@@ -252,15 +259,15 @@ Item {
                 }
 
                 Rectangle {
-                    width: units.gu(7)
-                    height: units.gu(3.6)
+                    width: parent.btnW
+                    height: stRoot.isShortRail ? units.gu(3.2) : units.gu(3.6)
                     radius: height / 2
                     color: Helpers.rgba(clockState.effectiveFg, 0.1)
                     Text {
                         anchors.centerIn: parent
                         text: "Lap"
                         color: clockState.effectiveFg
-                        font.pixelSize: units.dp(13)
+                        font.pixelSize: units.dp(12.5)
                     }
                     MouseArea {
                         anchors.fill: parent
@@ -275,15 +282,15 @@ Item {
                 }
 
                 Rectangle {
-                    width: units.gu(7.5)
-                    height: units.gu(3.6)
+                    width: parent.btnW
+                    height: stRoot.isShortRail ? units.gu(3.2) : units.gu(3.6)
                     radius: height / 2
                     color: Helpers.rgba(clockState.effectiveFg, 0.1)
                     Text {
                         anchors.centerIn: parent
                         text: "Reset"
                         color: clockState.effectiveFg
-                        font.pixelSize: units.dp(13)
+                        font.pixelSize: units.dp(12.5)
                     }
                     MouseArea {
                         anchors.fill: parent
@@ -299,7 +306,7 @@ Item {
 
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
-                spacing: units.gu(1.5)
+                spacing: units.gu(1.2)
                 visible: stRoot.swLaps.length > 0
                 Repeater {
                     model: stRoot.swLaps.length
@@ -307,7 +314,7 @@ Item {
                         text: "L" + (stRoot.swLaps.length - index) + " " + stRoot.swLaps[index]
                         color: clockState.effectiveMin
                         font.family: "Ubuntu Sans Mono"
-                        font.pixelSize: units.dp(12)
+                        font.pixelSize: units.dp(11.5)
                     }
                 }
             }

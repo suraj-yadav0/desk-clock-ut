@@ -4,6 +4,8 @@ import "../ClockHelpers.js" as Helpers
 Item {
     id: progRoot
     property var clockState
+    property bool isNarrowRail: false
+    property bool isShortRail: false
 
     readonly property var parts: clockState.clockParts
     readonly property var rows: [
@@ -12,17 +14,21 @@ Item {
         { label: "Month", frac: parts.monthProgress },
         { label: "Day " + parts.dayOfYear + "/" + parts.totalYearDays, frac: parts.yearProgress }
     ]
+    readonly property bool useGrid: isShortRail && width >= units.gu(30)
 
-    Column {
+    Grid {
+        id: progGrid
         anchors.fill: parent
-        spacing: Math.max(units.gu(1), (height - units.gu(16)) / 4)
+        columns: progRoot.useGrid ? 2 : 1
+        columnSpacing: units.gu(1.2)
+        rowSpacing: Math.max(units.gu(0.6), (height - (progRoot.useGrid ? 2 : 4) * units.gu(3.2)) / (progRoot.useGrid ? 2 : 4))
 
         Repeater {
             model: progRoot.rows.length
             Column {
                 property var rowData: progRoot.rows[index]
-                width: parent.width
-                spacing: units.gu(0.5)
+                width: (progGrid.width - (progGrid.columns - 1) * progGrid.columnSpacing) / progGrid.columns
+                spacing: units.gu(0.45)
 
                 Row {
                     width: parent.width
@@ -33,8 +39,9 @@ Item {
                         color: clockState.effectiveFg
                         opacity: 0.85
                         font.family: clockState.fontFamily
-                        font.pixelSize: units.dp(13)
+                        font.pixelSize: progRoot.isNarrowRail ? units.dp(12) : units.dp(13)
                         font.weight: Font.DemiBold
+                        elide: Text.ElideRight
                     }
 
                     Text {
@@ -43,14 +50,14 @@ Item {
                         text: Math.round(rowData.frac * 100) + "%"
                         color: clockState.effectiveAccent
                         font.family: "Ubuntu Sans Mono"
-                        font.pixelSize: units.dp(13)
+                        font.pixelSize: progRoot.isNarrowRail ? units.dp(12) : units.dp(13)
                         font.bold: true
                     }
                 }
 
                 Rectangle {
                     width: parent.width
-                    height: units.gu(1)
+                    height: units.gu(0.9)
                     radius: height / 2
                     color: Helpers.rgba(clockState.effectiveFg, 0.12)
 

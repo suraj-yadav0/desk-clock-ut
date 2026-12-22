@@ -22,9 +22,12 @@ Item {
                 target: clockState
                 function onNowChanged() { dialCanvas.requestPaint(); }
                 function onEffectiveFgChanged() { dialCanvas.requestPaint(); }
+                function onEffectiveMinChanged() { dialCanvas.requestPaint(); }
                 function onEffectiveAccentChanged() { dialCanvas.requestPaint(); }
                 function onAnalogDialStyleChanged() { dialCanvas.requestPaint(); }
                 function onAnalogSecondsModeChanged() { dialCanvas.requestPaint(); }
+                function onAnalogHandStyleChanged() { dialCanvas.requestPaint(); }
+                function onAnalogShowDateWindowChanged() { dialCanvas.requestPaint(); }
             }
             onWidthChanged: requestPaint()
             onHeightChanged: requestPaint()
@@ -60,6 +63,21 @@ Item {
                         ctx.arc(cx + Math.cos(angle) * r * 0.85, cy + Math.sin(angle) * r * 0.85, dr, 0, Math.PI * 2);
                         ctx.fillStyle = (i % 15 === 0) ? accentHex : Helpers.rgbaCss(fgHex, 0.72);
                         ctx.fill();
+                    } else if (style === "index") {
+                        if (isHour) {
+                            ctx.beginPath();
+                            ctx.moveTo(cx + Math.cos(angle) * r * 0.74, cy + Math.sin(angle) * r * 0.74);
+                            ctx.lineTo(cx + Math.cos(angle) * r * 0.91, cy + Math.sin(angle) * r * 0.91);
+                            ctx.strokeStyle = (i % 15 === 0) ? accentHex : fgHex;
+                            ctx.lineWidth = (i % 15 === 0) ? Math.max(4, r * 0.048) : Math.max(2.5, r * 0.03);
+                            ctx.lineCap = "butt";
+                            ctx.stroke();
+                        } else {
+                            ctx.beginPath();
+                            ctx.arc(cx + Math.cos(angle) * r * 0.88, cy + Math.sin(angle) * r * 0.88, Math.max(1, r * 0.008), 0, Math.PI * 2);
+                            ctx.fillStyle = Helpers.rgbaCss(fgHex, 0.32);
+                            ctx.fill();
+                        }
                     } else {
                         var inner = isHour ? r * 0.78 : r * 0.86;
                         var outer = r * 0.92;
@@ -73,17 +91,36 @@ Item {
                     }
                 }
 
-                // Bauhaus numbers
-                if (style === "bauhaus") {
+                // Bauhaus or Roman numerals
+                if (style === "bauhaus" || style === "roman") {
                     ctx.fillStyle = fgHex;
-                    ctx.font = "bold " + Math.round(r * 0.16) + "px " + clockState.fontFamily;
+                    ctx.font = "bold " + Math.round(r * (style === "roman" ? 0.14 : 0.16)) + "px \"" + clockState.fontFamily + "\"";
                     ctx.textAlign = "center";
                     ctx.textBaseline = "middle";
-                    var nums = [12, 3, 6, 9];
+                    var nums = style === "roman" ? ["XII", "III", "VI", "IX"] : ["12", "3", "6", "9"];
                     for (var n = 0; n < nums.length; n++) {
+                        if (clockState.analogShowDateWindow && n === 1) continue;
                         var na = (n * Math.PI) / 2 - Math.PI / 2;
-                        ctx.fillText(String(nums[n]), cx + Math.cos(na) * r * 0.62, cy + Math.sin(na) * r * 0.62);
+                        ctx.fillText(nums[n], cx + Math.cos(na) * r * 0.62, cy + Math.sin(na) * r * 0.62);
                     }
+                }
+
+                // 3 o'clock Date aperture window
+                if (clockState.analogShowDateWindow) {
+                    var boxW = r * 0.24;
+                    var boxH = r * 0.16;
+                    var bx = cx + r * 0.44 - boxW / 2;
+                    var by = cy - boxH / 2;
+                    ctx.fillStyle = Helpers.rgbaCss(fgHex, 0.1);
+                    ctx.strokeStyle = Helpers.rgbaCss(accentHex, 0.55);
+                    ctx.lineWidth = Math.max(1, r * 0.012);
+                    ctx.fillRect(bx, by, boxW, boxH);
+                    ctx.strokeRect(bx, by, boxW, boxH);
+                    ctx.fillStyle = fgHex;
+                    ctx.font = "bold " + Math.round(r * 0.1) + "px \"" + clockState.fontFamily + "\"";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.fillText(String(clockState.now.getDate()), bx + boxW / 2, by + boxH / 2);
                 }
 
                 var now = clockState.now;
@@ -91,26 +128,56 @@ Item {
                 var sec = now.getSeconds() + ms / 1000.0;
                 var min = now.getMinutes() + sec / 60.0;
                 var hr = (now.getHours() % 12) + min / 60.0;
+                var handStyle = clockState.analogHandStyle;
+
+                function drawHand(angle, len, tail, baseW, colorHex) {
+                    ctx.save();
+                    ctx.translate(cx, cy);
+                    ctx.rotate(angle);
+                    if (handStyle === "baton") {
+                        ctx.beginPath();
+                        ctx.moveTo(0, -baseW * 0.65);
+                        ctx.lineTo(len * 0.85, -baseW * 0.28);
+                        ctx.lineTo(len, 0);
+                        ctx.lineTo(len * 0.85, baseW * 0.28);
+                        ctx.lineTo(0, baseW * 0.65);
+                        ctx.lineTo(-tail, 0);
+                        ctx.closePath();
+                        ctx.fillStyle = colorHex;
+                        ctx.fill();
+                    } else if (handStyle === "skeleton") {
+                        ctx.beginPath();
+                        ctx.moveTo(-tail, 0);
+                        ctx.lineTo(len, 0);
+                        ctx.strokeStyle = colorHex;
+                        ctx.lineWidth = Math.max(2.5, baseW * 0.9);
+                        ctx.lineCap = "round";
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.moveTo(len * 0.25, 0);
+                        ctx.lineTo(len * 0.72, 0);
+                        ctx.strokeStyle = clockState.effectiveBg;
+                        ctx.lineWidth = Math.max(1, baseW * 0.36);
+                        ctx.stroke();
+                    } else {
+                        ctx.beginPath();
+                        ctx.moveTo(-tail, 0);
+                        ctx.lineTo(len, 0);
+                        ctx.strokeStyle = colorHex;
+                        ctx.lineWidth = baseW;
+                        ctx.lineCap = "round";
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                }
 
                 // Hour hand
                 var ha = (hr * Math.PI) / 6 - Math.PI / 2;
-                ctx.beginPath();
-                ctx.moveTo(cx - Math.cos(ha) * r * 0.12, cy - Math.sin(ha) * r * 0.12);
-                ctx.lineTo(cx + Math.cos(ha) * r * 0.54, cy + Math.sin(ha) * r * 0.54);
-                ctx.strokeStyle = fgHex;
-                ctx.lineWidth = Math.max(4, r * 0.062);
-                ctx.lineCap = "round";
-                ctx.stroke();
+                drawHand(ha, r * 0.54, r * 0.12, Math.max(4, r * 0.064), fgHex);
 
                 // Minute hand
                 var ma = (min * Math.PI) / 30 - Math.PI / 2;
-                ctx.beginPath();
-                ctx.moveTo(cx - Math.cos(ma) * r * 0.16, cy - Math.sin(ma) * r * 0.16);
-                ctx.lineTo(cx + Math.cos(ma) * r * 0.78, cy + Math.sin(ma) * r * 0.78);
-                ctx.strokeStyle = minColHex;
-                ctx.lineWidth = Math.max(3, r * 0.042);
-                ctx.lineCap = "round";
-                ctx.stroke();
+                drawHand(ma, r * 0.78, r * 0.16, Math.max(3, r * 0.044), minColHex);
 
                 // Second hand (Swiss railway lollipop style)
                 if (clockState.analogSecondsMode !== "hidden") {

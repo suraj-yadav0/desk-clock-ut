@@ -22,11 +22,22 @@ Item {
             height: tubeRow.implicitHeight + 30
 
             Rectangle {
+                visible: clockState.neonStyle !== "open"
                 anchors.fill: parent
                 radius: 22
                 color: Helpers.rgba(clockState.effectiveAccent, 0.05)
-                border.width: 1.5
-                border.color: Helpers.rgba(clockState.effectiveAccent, 0.35)
+                border.width: clockState.neonStyle === "double" ? 2.5 : 1.5
+                border.color: Helpers.rgba(clockState.effectiveAccent, 0.42)
+
+                Rectangle {
+                    visible: clockState.neonStyle === "double"
+                    anchors.fill: parent
+                    anchors.margins: 6
+                    radius: 17
+                    color: "transparent"
+                    border.width: 1
+                    border.color: Helpers.rgba(clockState.effectiveMin, 0.35)
+                }
             }
 
             Item {

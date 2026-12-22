@@ -1,4 +1,5 @@
 import QtQuick 2.15
+import "../components"
 import "../ClockHelpers.js" as Helpers
 
 Item {
@@ -21,27 +22,31 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: -faceRoot.baseSize * 0.14
 
-            Text {
+            StylizedClockText {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: parts.hourStr
-                color: clockState.effectiveFg
-                font.family: clockState.fontFamily
-                font.pixelSize: Math.max(48, faceRoot.baseSize * 1.15)
-                font.weight: Font.Black
-                font.letterSpacing: -faceRoot.baseSize * 0.04
+                finish: clockState.digitFinish
+                primaryColor: clockState.effectiveFg
+                secondaryColor: clockState.effectiveAccent
+                fontFamily: clockState.fontFamily
+                pixelSize: Math.max(48, faceRoot.baseSize * 1.15)
+                fontWeight: Font.Black
+                letterSpacing: -faceRoot.baseSize * 0.04
             }
 
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: faceRoot.baseSize * 0.06
 
-                Text {
+                StylizedClockText {
                     text: parts.minStr
-                    color: clockState.effectiveMin
-                    font.family: clockState.fontFamily
-                    font.pixelSize: Math.max(48, faceRoot.baseSize * 1.15)
-                    font.weight: Font.Bold
-                    font.letterSpacing: -faceRoot.baseSize * 0.04
+                    finish: clockState.digitFinish
+                    primaryColor: clockState.effectiveMin
+                    secondaryColor: clockState.effectiveAccent
+                    fontFamily: clockState.fontFamily
+                    pixelSize: Math.max(48, faceRoot.baseSize * 1.15)
+                    fontWeight: Font.Bold
+                    letterSpacing: -faceRoot.baseSize * 0.04
                 }
 
                 Column {
@@ -76,18 +81,21 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: faceRoot.baseSize * 0.04
 
-            Text {
+            StylizedClockText {
                 id: hourText
+                anchors.verticalCenter: parent.verticalCenter
                 text: parts.hourStr
-                color: clockState.effectiveFg
-                font.family: clockState.fontFamily
-                font.pixelSize: Math.max(48, faceRoot.baseSize * 1.12)
-                font.weight: Font.Bold
-                font.letterSpacing: -faceRoot.baseSize * 0.03
+                finish: clockState.digitFinish
+                primaryColor: clockState.effectiveFg
+                secondaryColor: clockState.effectiveAccent
+                fontFamily: clockState.fontFamily
+                pixelSize: Math.max(48, faceRoot.baseSize * 1.12)
+                fontWeight: Font.Bold
+                letterSpacing: -faceRoot.baseSize * 0.03
             }
 
             Text {
-                anchors.baseline: hourText.baseline
+                anchors.verticalCenter: hourText.verticalCenter
                 text: ":"
                 color: clockState.effectiveAccent
                 opacity: faceRoot.colonVisible ? 1.0 : 0.22
@@ -97,14 +105,16 @@ Item {
                 Behavior on opacity { NumberAnimation { duration: 180 } }
             }
 
-            Text {
-                anchors.baseline: hourText.baseline
+            StylizedClockText {
+                anchors.verticalCenter: hourText.verticalCenter
                 text: parts.minStr
-                color: clockState.effectiveMin
-                font.family: clockState.fontFamily
-                font.pixelSize: Math.max(48, faceRoot.baseSize * 1.12)
-                font.weight: Font.Medium
-                font.letterSpacing: -faceRoot.baseSize * 0.03
+                finish: clockState.digitFinish
+                primaryColor: clockState.effectiveMin
+                secondaryColor: clockState.effectiveAccent
+                fontFamily: clockState.fontFamily
+                pixelSize: Math.max(48, faceRoot.baseSize * 1.12)
+                fontWeight: Font.Medium
+                letterSpacing: -faceRoot.baseSize * 0.03
             }
 
             Column {

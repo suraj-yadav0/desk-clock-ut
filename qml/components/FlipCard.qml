@@ -14,18 +14,24 @@ Item {
         if (cardStyle === "cream") return "#F3EDE2";
         if (cardStyle === "olive") return "#1A261E";
         if (cardStyle === "crimson") return "#241115";
+        if (cardStyle === "titanium") return "#272B30";
+        if (cardStyle === "cobalt") return "#0E223D";
         return "#1A1E28";
     }
     readonly property color cardBottomColor: {
         if (cardStyle === "cream") return "#E6DFD2";
         if (cardStyle === "olive") return "#141D17";
         if (cardStyle === "crimson") return "#1B0C0F";
+        if (cardStyle === "titanium") return "#1D2024";
+        if (cardStyle === "cobalt") return "#09172B";
         return "#12161F";
     }
     readonly property color cardTextColor: {
         if (cardStyle === "cream") return "#18181B";
         if (cardStyle === "olive") return "#D9F99D";
         if (cardStyle === "crimson") return "#FFE4E6";
+        if (cardStyle === "titanium") return "#F8FAFC";
+        if (cardStyle === "cobalt") return "#E0F2FE";
         return fgColor;
     }
     readonly property color hingeColor: cardStyle === "cream" ? "#C8BFA8" : "#06080B"
@@ -146,12 +152,29 @@ Item {
             }
         }
 
-        // Center hinge line
+        // Center hinge line + side notches
         Rectangle {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             height: Math.max(2, Math.round(parent.height * 0.018))
+            color: cardRoot.hingeColor
+        }
+
+        Rectangle {
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            width: Math.max(4, parent.width * 0.04)
+            height: Math.max(8, parent.height * 0.1)
+            radius: 2
+            color: cardRoot.hingeColor
+        }
+        Rectangle {
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            width: Math.max(4, parent.width * 0.04)
+            height: Math.max(8, parent.height * 0.1)
+            radius: 2
             color: cardRoot.hingeColor
         }
 

@@ -1,5 +1,6 @@
 import QtQuick 2.15
 import QtGraphicalEffects 1.0
+import "../components"
 import "../ClockHelpers.js" as Helpers
 
 Item {
@@ -12,32 +13,24 @@ Item {
     readonly property bool colonLit: !clockState.blinkColon || (parts.seconds % 2 === 0)
 
     Item {
-        anchors.centerIn: parent
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: {
+            if (clockState.wallpaperAlign === "top") return Math.max(8, parent.height * 0.04);
+            if (clockState.wallpaperAlign === "bottom") return Math.max(8, parent.height - height - parent.height * 0.04);
+            return (parent.height - height) / 2;
+        }
         width: Math.min(parent.width * 0.9, Math.max(glassContent.implicitWidth + 56, parent.width * 0.68))
         height: Math.min(parent.height * 0.86, glassContent.implicitHeight + 48)
 
-        // Subtle atmospheric backdrop card
-        Rectangle {
+        SurfaceFrame {
             id: glassCard
             anchors.fill: parent
-            radius: 28
-            color: Qt.rgba(0.05, 0.07, 0.1, clockState.effectiveLightTheme ? 0.14 : 0.48)
-            border.width: 1
-            border.color: Qt.rgba(1, 1, 1, 0.22)
-
-            Rectangle {
-                anchors.fill: parent
-                anchors.margins: 1
-                radius: 27
-                gradient: Gradient {
-                    GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.14) }
-                    GradientStop { position: 0.45; color: Qt.rgba(1, 1, 1, 0.02) }
-                    GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.2) }
-                }
-            }
+            clockState: glassRoot.clockState
+            cornerRadius: 28
         }
 
         DropShadow {
+            visible: clockState.surfaceStyle !== "minimal"
             anchors.fill: glassCard
             horizontalOffset: 0
             verticalOffset: 10
@@ -68,18 +61,21 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: 4
 
-                Text {
+                StylizedClockText {
                     id: glassH
+                    anchors.verticalCenter: parent.verticalCenter
                     text: parts.hourStr
-                    color: clockState.effectiveFg
-                    font.family: clockState.fontFamily
-                    font.pixelSize: Math.max(46, glassRoot.heroSize)
-                    font.weight: Font.Black
-                    font.letterSpacing: -glassRoot.heroSize * 0.04
+                    finish: clockState.digitFinish
+                    primaryColor: clockState.effectiveFg
+                    secondaryColor: clockState.effectiveAccent
+                    fontFamily: clockState.fontFamily
+                    pixelSize: Math.max(46, glassRoot.heroSize)
+                    fontWeight: Font.Black
+                    letterSpacing: -glassRoot.heroSize * 0.04
                 }
 
                 Text {
-                    anchors.baseline: glassH.baseline
+                    anchors.verticalCenter: glassH.verticalCenter
                     text: ":"
                     color: clockState.effectiveAccent
                     opacity: glassRoot.colonLit ? 0.95 : 0.2
@@ -88,14 +84,16 @@ Item {
                     font.weight: Font.Light
                 }
 
-                Text {
-                    anchors.baseline: glassH.baseline
+                StylizedClockText {
+                    anchors.verticalCenter: glassH.verticalCenter
                     text: parts.minStr
-                    color: clockState.effectiveMin
-                    font.family: clockState.fontFamily
-                    font.pixelSize: Math.max(46, glassRoot.heroSize)
-                    font.weight: Font.Bold
-                    font.letterSpacing: -glassRoot.heroSize * 0.04
+                    finish: clockState.digitFinish
+                    primaryColor: clockState.effectiveMin
+                    secondaryColor: clockState.effectiveAccent
+                    fontFamily: clockState.fontFamily
+                    pixelSize: Math.max(46, glassRoot.heroSize)
+                    fontWeight: Font.Bold
+                    letterSpacing: -glassRoot.heroSize * 0.04
                 }
             }
 

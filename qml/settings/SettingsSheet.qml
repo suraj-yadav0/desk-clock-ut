@@ -285,6 +285,7 @@ Page {
                 // Live Preview Card
                 Rectangle {
                     id: livePreviewCard
+                    property bool previewCompact: false
                     width: parent.width
                     height: units.gu(20)
                     radius: units.gu(1.8)
@@ -300,7 +301,10 @@ Page {
 
                     Loader {
                         id: previewLoader
-                        anchors.fill: parent
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
+                        anchors.left: parent.left
+                        width: livePreviewCard.previewCompact ? (parent.width * 0.72) : parent.width
                         function refreshPreview() {
                             if (settingsPage.activeTab !== 0 || !settingsPage.clockState) {
                                 source = "";
@@ -311,8 +315,13 @@ Page {
                                 clockState: settingsPage.clockState,
                                 weatherService: settingsPage.weatherService,
                                 powerAndSensors: settingsPage.powerAndSensors,
-                                compactMode: true
+                                compactMode: livePreviewCard.previewCompact
                             });
+                        }
+                        onItemChanged: {
+                            if (item) {
+                                item.compactMode = Qt.binding(function() { return livePreviewCard.previewCompact; });
+                            }
                         }
                         Component.onCompleted: refreshPreview()
                         Connections {
@@ -322,6 +331,29 @@ Page {
                         Connections {
                             target: settingsPage.clockState || null
                             function onFaceIdChanged() { previewLoader.refreshPreview(); }
+                        }
+                    }
+
+                    // Simulated compact widget rail in preview when previewCompact is active
+                    Rectangle {
+                        visible: livePreviewCard.previewCompact
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
+                        anchors.right: parent.right
+                        anchors.margins: units.gu(0.8)
+                        width: parent.width * 0.25
+                        radius: units.gu(1.2)
+                        color: Helpers.rgba(clockState.effectiveSurface, 0.75)
+                        border.width: 1
+                        border.color: Helpers.rgba(clockState.effectiveFg, 0.16)
+
+                        Label {
+                            anchors.centerIn: parent
+                            text: "Widget\nRail"
+                            horizontalAlignment: Text.AlignHCenter
+                            color: clockState.effectiveAccent
+                            fontSize: "x-small"
+                            font.bold: true
                         }
                     }
 
@@ -342,9 +374,31 @@ Page {
                             font.bold: true
                         }
                     }
+
+                    Rectangle {
+                        anchors.top: parent.top
+                        anchors.right: parent.right
+                        anchors.margins: units.gu(1)
+                        height: units.gu(2.8)
+                        width: prevModeLbl.implicitWidth + units.gu(1.8)
+                        radius: height / 2
+                        color: livePreviewCard.previewCompact ? Qt.rgba(0.22, 0.74, 0.97, 0.75) : Qt.rgba(0, 0, 0, 0.55)
+                        Label {
+                            id: prevModeLbl
+                            anchors.centerIn: parent
+                            text: livePreviewCard.previewCompact ? "With Widgets" : "Full-Bleed"
+                            color: "#FFFFFF"
+                            fontSize: "x-small"
+                            font.bold: true
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: livePreviewCard.previewCompact = !livePreviewCard.previewCompact
+                        }
+                    }
                 }
 
-                SectionTitle { text: "Studio Presets (12 One-Tap Looks)" }
+                SectionTitle { text: "Studio Presets (" + Helpers.STYLE_PRESETS.length + " One-Tap Looks)" }
 
                 Flickable {
                     width: parent.width
@@ -816,6 +870,88 @@ Page {
                     checked: clockState.wordShowExactDots
                     onToggled: clockState.wordShowExactDots = value
                 }
+
+                Column {
+                    visible: clockState.faceId === "poster_max"
+                    width: parent.width
+                    spacing: units.gu(1)
+                    Label { text: "Poster Max Layout"; fontSize: "small" }
+                    ChipSelector {
+                        items: [
+                            { id: "auto", name: "Auto (Responsive)" },
+                            { id: "stacked", name: "Stacked HH / MM" },
+                            { id: "inline", name: "Wide Inline" }
+                        ]
+                        currentId: clockState.posterMaxLayout
+                        onPicked: clockState.posterMaxLayout = itemId
+                    }
+                }
+
+                Column {
+                    visible: clockState.faceId === "ultra_modular"
+                    width: parent.width
+                    spacing: units.gu(1)
+                    Label { text: "Dial Readout Mode"; fontSize: "small" }
+                    ChipSelector {
+                        items: [
+                            { id: "hybrid", name: "Analog + Digital" },
+                            { id: "analog", name: "Pure Analog" }
+                        ]
+                        currentId: clockState.ultraDialMode
+                        onPicked: clockState.ultraDialMode = itemId
+                    }
+                    Label { text: "Second Hand Motion"; fontSize: "small" }
+                    ChipSelector {
+                        items: [
+                            { id: "smooth", name: "Smooth Sweep" },
+                            { id: "tick", name: "1 Hz Quartz Tick" },
+                            { id: "hidden", name: "Hidden" }
+                        ]
+                        currentId: clockState.analogSecondsMode
+                        onPicked: clockState.analogSecondsMode = itemId
+                    }
+                }
+
+                Column {
+                    visible: clockState.faceId === "giant_split"
+                    width: parent.width
+                    spacing: units.gu(1)
+                    Label { text: "Split Panel Framing"; fontSize: "small" }
+                    ChipSelector {
+                        items: [
+                            { id: "panels", name: "Filled Panels" },
+                            { id: "hairline", name: "Wireframe Outline" },
+                            { id: "minimal", name: "Borderless Rule" }
+                        ]
+                        currentId: clockState.giantSplitStyle
+                        onPicked: clockState.giantSplitStyle = itemId
+                    }
+                }
+
+                Column {
+                    visible: clockState.faceId === "chrono_ring"
+                    width: parent.width
+                    spacing: units.gu(1)
+                    Label { text: "Progress Track Shape"; fontSize: "small" }
+                    ChipSelector {
+                        items: [
+                            { id: "auto", name: "Auto (Stadium / Circle)" },
+                            { id: "stadium", name: "Full Stadium" },
+                            { id: "circle", name: "Circular Ring" }
+                        ]
+                        currentId: clockState.chronoRingShape
+                        onPicked: clockState.chronoRingShape = itemId
+                    }
+                    Label { text: "Seconds Sweep"; fontSize: "small" }
+                    ChipSelector {
+                        items: [
+                            { id: "smooth", name: "Smooth Sweep" },
+                            { id: "tick", name: "1 Hz Tick" }
+                        ]
+                        currentId: clockState.analogSecondsMode === "hidden" ? "tick" : clockState.analogSecondsMode
+                        onPicked: clockState.analogSecondsMode = itemId
+                    }
+                }
             }
 
             // TAB 1: THEMES & COLORS
@@ -1006,7 +1142,7 @@ Page {
                 spacing: units.gu(1.2)
                 visible: settingsPage.activeTab === 3
 
-                SectionTitle { text: "Enabled Desk Widgets (Swipe in Split View)" }
+                SectionTitle { text: "Enabled Desk Widgets (Disable All for Full-Bleed Clock)" }
 
                 Repeater {
                     model: Helpers.WIDGETS.length
@@ -1399,6 +1535,31 @@ Page {
                     ]
                     currentId: clockState.layoutMode
                     onPicked: clockState.layoutMode = itemId
+                }
+
+                SettingToggle {
+                    visible: clockState.layoutMode === "split" && clockState.enabledWidgets.length > 0
+                    titleText: "Collapse Widget Rail"
+                    subtitleText: "Expand clock to 100% full-bleed while keeping enabled widgets"
+                    checked: clockState.widgetsCollapsed
+                    onToggled: clockState.widgetsCollapsed = value
+                }
+
+                Label {
+                    visible: clockState.layoutMode === "split"
+                    text: "Clock Width in Landscape Split"
+                    fontSize: "small"
+                }
+                ChipSelector {
+                    visible: clockState.layoutMode === "split"
+                    items: [
+                        { id: 0.60, name: "60 / 40" },
+                        { id: 0.68, name: "68 / 32" },
+                        { id: 0.72, name: "72 / 28 (Default)" },
+                        { id: 0.76, name: "76 / 24" }
+                    ]
+                    currentId: clockState.splitClockRatio
+                    onPicked: clockState.splitClockRatio = itemId
                 }
 
                 SectionTitle { text: "Software Screen Rotation" }

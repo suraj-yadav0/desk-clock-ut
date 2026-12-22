@@ -140,16 +140,35 @@ MainView {
             compare(storm.icon, "weather-storm-symbolic");
         }
 
+        function findByObjectName(root, targetName) {
+            if (!root) return null;
+            if (root.objectName === targetName) return root;
+            var children = root.children || [];
+            for (var i = 0; i < children.length; i++) {
+                var found = findByObjectName(children[i], targetName);
+                if (found) return found;
+            }
+            return null;
+        }
+
         function test_07_cycle_all_faces_and_widgets() {
-            verify(Helpers.FACES.length >= 19);
+            verify(Helpers.FACES.length >= 23);
             for (var i = 0; i < Helpers.FACES.length; i++) {
                 state.faceId = Helpers.FACES[i].id;
-                wait(45);
+                wait(40);
                 compare(state.faceId, Helpers.FACES[i].id);
             }
+            faces.compactMode = true;
+            var newIds = ["poster_max", "ultra_modular", "giant_split", "chrono_ring"];
+            for (var j = 0; j < newIds.length; j++) {
+                state.faceId = newIds[j];
+                wait(40);
+                compare(state.faceId, newIds[j]);
+            }
+            faces.compactMode = false;
             for (var w = 0; w < state.enabledWidgets.length; w++) {
                 state.activeWidgetIndex = w;
-                wait(30);
+                wait(25);
                 compare(state.activeWidgetIndex, w);
             }
         }
@@ -235,12 +254,11 @@ MainView {
                 wait(15);
             }
             obj.selectedFaceCategory = "all";
-            state.faceId = "nixie";
-            wait(25);
-            state.faceId = "chronograph";
-            wait(25);
-            state.faceId = "bento";
-            wait(25);
+            var sampleFaces = ["nixie", "chronograph", "bento", "poster_max", "ultra_modular", "giant_split", "chrono_ring"];
+            for (var sf = 0; sf < sampleFaces.length; sf++) {
+                state.faceId = sampleFaces[sf];
+                wait(20);
+            }
             state.resetDefaults();
         }
 
@@ -261,6 +279,115 @@ MainView {
                 clockState: state
             });
             verify(photoObj !== null);
+        }
+
+        function test_11_adaptive_layout_and_zero_widgets() {
+            state.resetDefaults();
+            state.enabledWidgetsJson = '["weather","pomodoro","timer","world","note","progress","system"]';
+
+            var deskComp = Qt.createComponent("../../qml/DeskView.qml");
+            verify(deskComp.status === Component.Ready, deskComp.errorString());
+            var deskObj = createTemporaryObject(deskComp, testHarness, {
+                width: 820,
+                height: 400,
+                clockState: state,
+                powerAndSensors: power,
+                weatherService: weather
+            });
+            verify(deskObj !== null);
+            wait(320);
+
+            var contentArea = findByObjectName(deskObj, "contentArea");
+            var faceHost = findByObjectName(deskObj, "faceHost");
+            var widgetHost = findByObjectName(deskObj, "widgetHost");
+            verify(contentArea !== null);
+            verify(faceHost !== null);
+            verify(widgetHost !== null);
+
+            // Landscape split gives clock ~72% width and widget rail remaining width
+            compare(faceHost.compactMode, true);
+            verify(Math.abs(faceHost.width / contentArea.width - 0.72) < 0.02);
+            verify(widgetHost.width > 120);
+            verify(widgetHost.x > faceHost.width);
+
+            // Collapsing widget rail expands clock to 100%
+            state.widgetsCollapsed = true;
+            wait(320);
+            compare(faceHost.compactMode, false);
+            verify(Math.abs(faceHost.width - contentArea.width) <= 1.5);
+            compare(widgetHost.opacity, 0.0);
+
+            // Restoring rail and disabling all widgets expands clock to 100%
+            state.widgetsCollapsed = false;
+            wait(300);
+            var allW = state.enabledWidgets.slice();
+            for (var i = 0; i < allW.length; i++) {
+                state.toggleWidgetEnabled(allW[i]);
+            }
+            compare(state.enabledWidgets.length, 0);
+            wait(320);
+            compare(faceHost.compactMode, false);
+            verify(Math.abs(faceHost.width - contentArea.width) <= 1.5);
+
+            // Re-enabling a widget in portrait resizes clock to 70% height
+            state.toggleWidgetEnabled("weather");
+            deskObj.width = 400;
+            deskObj.height = 820;
+            wait(320);
+            compare(faceHost.compactMode, true);
+            verify(Math.abs(faceHost.height / contentArea.height - 0.70) < 0.02);
+            verify(widgetHost.height > 120);
+            verify(widgetHost.y > faceHost.height);
+
+            state.enabledWidgetsJson = '["weather","pomodoro","timer","world","note","progress","system"]';
+            state.resetDefaults();
+        }
+
+        function test_12_face_migration_and_compact_rails() {
+            // One-time v1 -> v2 face migration preserves user selections while adding new faces
+            state.enabledFacesJson = '["editorial","analog"]';
+            state.knownFacesVersion = 1;
+            state.migrateKnownFaces();
+            compare(state.knownFacesVersion, 2);
+            verify(state.enabledFaces.indexOf("editorial") >= 0);
+            verify(state.enabledFaces.indexOf("analog") >= 0);
+            compare(state.enabledFaces.indexOf("binary"), -1);
+            verify(state.enabledFaces.indexOf("poster_max") >= 0);
+            verify(state.enabledFaces.indexOf("ultra_modular") >= 0);
+            verify(state.enabledFaces.indexOf("giant_split") >= 0);
+            verify(state.enabledFaces.indexOf("chrono_ring") >= 0);
+
+            // Once migrated, user hiding a new face is preserved
+            state.toggleFaceEnabled("poster_max");
+            state.migrateKnownFaces();
+            compare(state.enabledFaces.indexOf("poster_max"), -1);
+
+            // Verify WidgetSlot adapts cleanly in narrow landscape rail and short portrait rail
+            var slotComp = Qt.createComponent("../../qml/widgets/WidgetSlot.qml");
+            verify(slotComp.status === Component.Ready, slotComp.errorString());
+            var slotObj = createTemporaryObject(slotComp, testHarness, {
+                width: 205,
+                height: 380,
+                clockState: state,
+                weatherService: weather,
+                powerAndSensors: power
+            });
+            verify(slotObj !== null);
+            compare(slotObj.isNarrowRail, true);
+            for (var w = 0; w < state.enabledWidgets.length; w++) {
+                state.activeWidgetIndex = w;
+                wait(20);
+            }
+            slotObj.width = 390;
+            slotObj.height = 195;
+            wait(25);
+            compare(slotObj.isShortRail, true);
+            for (var w2 = 0; w2 < state.enabledWidgets.length; w2++) {
+                state.activeWidgetIndex = w2;
+                wait(20);
+            }
+
+            state.resetDefaults();
         }
     }
 }

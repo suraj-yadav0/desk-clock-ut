@@ -12,22 +12,22 @@ Item {
     readonly property var parts: clockState.clockParts
     readonly property bool stacked: clockState.posterStacked
     readonly property real digitSize: stacked
-        ? Math.min(width * 0.62, height * 0.45) * clockState.clockScale
-        : Math.min(width * 0.34, height * 0.66) * clockState.clockScale
+        ? Math.min(width * (compactMode ? 0.66 : 0.74), height * (compactMode ? 0.46 : 0.51)) * clockState.clockScale
+        : Math.min(width * (compactMode ? 0.36 : 0.40), height * (compactMode ? 0.68 : 0.78)) * clockState.clockScale
     readonly property string displayFont: clockState.fontFamily
 
     Item {
         anchors.centerIn: parent
-        width: Math.min(parent.width * 0.94, mainCluster.implicitWidth + sideRail.width + units.gu(3))
-        height: Math.min(parent.height * 0.92, mainCluster.implicitHeight)
+        width: Math.min(parent.width * 0.96, mainCluster.implicitWidth + sideRail.width + units.gu(2.4))
+        height: Math.min(parent.height * 0.94, mainCluster.implicitHeight)
 
         // Vertical rotated date + week rail on the right edge
         Item {
             id: sideRail
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            width: units.gu(4.2)
-            height: Math.max(units.gu(16), mainCluster.height * 0.85)
+            width: posterRoot.compactMode ? units.gu(3.2) : units.gu(4.2)
+            height: Math.max(units.gu(14), mainCluster.height * 0.88)
 
             Rectangle {
                 anchors.left: parent.left
@@ -88,11 +88,13 @@ Item {
             id: mainCluster
             anchors.left: parent.left
             anchors.right: sideRail.left
-            anchors.rightMargin: units.gu(1.5)
+            anchors.rightMargin: posterRoot.compactMode ? units.gu(1.0) : units.gu(1.5)
             anchors.verticalCenter: parent.verticalCenter
             implicitWidth: stacked ? stackedCol.implicitWidth : splitRow.implicitWidth
             implicitHeight: stacked ? stackedCol.implicitHeight : splitRow.implicitHeight
             height: implicitHeight
+            transformOrigin: Item.Center
+            scale: Math.min(1.0, (posterRoot.width * 0.94 - sideRail.width - units.gu(2.4)) / Math.max(1, implicitWidth), (posterRoot.height * 0.92) / Math.max(1, implicitHeight))
 
             Column {
                 id: stackedCol

@@ -14,8 +14,8 @@ Item {
     Canvas {
         id: drumCanvas
         anchors.centerIn: parent
-        width: Math.min(parent.width * 0.94, isRingsMode ? parent.height * 0.88 : units.gu(72)) * clockState.clockScale
-        height: isRingsMode ? width : Math.min(parent.height * 0.82, units.gu(38)) * clockState.clockScale
+        width: Math.min(parent.width * 0.95, isRingsMode ? parent.height * 0.92 : (drumRoot.compactMode ? units.gu(72) : parent.width * 0.94)) * clockState.clockScale
+        height: isRingsMode ? width : Math.min(parent.height * 0.90, drumRoot.compactMode ? units.gu(38) : parent.height * 0.88) * clockState.clockScale
 
         Connections {
             target: clockState

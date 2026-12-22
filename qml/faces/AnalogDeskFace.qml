@@ -6,11 +6,12 @@ Item {
     property var clockState
     property bool compactMode: false
 
-    readonly property real dialSize: Math.min(width * 0.84, height * 0.78) * clockState.clockScale
+    readonly property bool hideFooterDate: compactMode && clockState.analogShowDateWindow && height < width * 0.85
+    readonly property real dialSize: Math.min(width * 0.90, height * (hideFooterDate ? 0.90 : 0.82)) * clockState.clockScale
 
     Column {
         anchors.centerIn: parent
-        spacing: Math.max(8, analogRoot.height * 0.03)
+        spacing: Math.max(6, analogRoot.height * (analogRoot.compactMode ? 0.02 : 0.03))
 
         Canvas {
             id: dialCanvas
@@ -205,6 +206,7 @@ Item {
         }
 
         Text {
+            visible: !analogRoot.hideFooterDate
             anchors.horizontalCenter: parent.horizontalCenter
             text: clockState.clockParts.dateText
             color: clockState.effectiveFg

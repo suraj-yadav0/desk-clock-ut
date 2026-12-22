@@ -11,7 +11,7 @@ Item {
 
     readonly property var parts: clockState.clockParts
     readonly property string monoFont: "Noto Mono"
-    readonly property real heroSize: Math.min(width * 0.18, height * 0.34) * clockState.clockScale
+    readonly property real heroSize: Math.min(width * (compactMode ? 0.19 : 0.21), height * (compactMode ? 0.38 : 0.40)) * clockState.clockScale
     readonly property bool cursorOn: parts.seconds % 2 === 0
 
     function asciiBar(frac, slots) {
@@ -23,8 +23,8 @@ Item {
 
     Item {
         anchors.centerIn: parent
-        width: Math.min(parent.width * 0.94, units.gu(68))
-        height: Math.min(parent.height * 0.9, crtCol.implicitHeight + units.gu(3.6))
+        width: crtRoot.compactMode ? (parent.width * 0.94) : Math.min(parent.width * 0.94, units.gu(88))
+        height: Math.min(parent.height * 0.92, crtCol.implicitHeight + (crtRoot.compactMode ? units.gu(2.4) : units.gu(3.6)))
 
         SurfaceFrame {
             anchors.fill: parent
@@ -54,8 +54,8 @@ Item {
         Column {
             id: crtCol
             anchors.fill: parent
-            anchors.margins: units.gu(2.2)
-            spacing: Math.max(6, crtRoot.height * 0.025)
+            anchors.margins: crtRoot.compactMode ? units.gu(1.5) : units.gu(2.2)
+            spacing: Math.max(4, crtRoot.height * (crtRoot.compactMode ? 0.018 : 0.025))
 
             // Terminal header line
             Row {
@@ -86,6 +86,7 @@ Item {
             }
 
             Text {
+                visible: !crtRoot.compactMode
                 text: "$ clock --now --format=iso"
                 color: clockState.effectiveAccent
                 opacity: 0.85
@@ -140,7 +141,7 @@ Item {
                 }
 
                 Text {
-                    visible: weatherService && weatherService.hasData
+                    visible: !crtRoot.compactMode && weatherService && weatherService.hasData
                     width: parent.width
                     elide: Text.ElideRight
                     text: weatherService && weatherService.hasData
@@ -152,6 +153,7 @@ Item {
                 }
 
                 Text {
+                    visible: !crtRoot.compactMode
                     width: parent.width
                     elide: Text.ElideRight
                     text: "POWER : " + (powerAndSensors && powerAndSensors.batteryAvailable ? powerAndSensors.batteryStatusLabel : (clockState.shouldKeepAwake ? "Wake Lock Active" : "Sleep Allowed"))

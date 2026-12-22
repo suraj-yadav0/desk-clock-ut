@@ -8,18 +8,20 @@ Item {
     property bool compactMode: false
 
     readonly property var parts: clockState.clockParts
-    readonly property real digitSize: Math.min(width * 0.24, height * 0.46) * clockState.clockScale
+    readonly property real digitSize: Math.min(width * (compactMode ? 0.27 : 0.30), height * (compactMode ? 0.48 : 0.56)) * clockState.clockScale
     readonly property bool colonLit: !clockState.blinkColon || (parts.seconds % 2 === 0)
 
     Column {
         anchors.centerIn: parent
-        spacing: Math.max(12, neonRoot.height * 0.05)
+        spacing: Math.max(compactMode ? 8 : 12, neonRoot.height * (compactMode ? 0.032 : 0.045))
+        transformOrigin: Item.Center
+        scale: Math.min(1.0, (neonRoot.width * 0.94) / Math.max(1, implicitWidth), (neonRoot.height * 0.92) / Math.max(1, implicitHeight))
 
         Item {
             id: tubeFrame
             anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.min(neonRoot.width * 0.92, tubeRow.implicitWidth + 44)
-            height: tubeRow.implicitHeight + 30
+            width: Math.min(neonRoot.width * 0.94, tubeRow.implicitWidth + (neonRoot.compactMode ? 28 : 48))
+            height: tubeRow.implicitHeight + (neonRoot.compactMode ? 20 : 32)
 
             Rectangle {
                 visible: clockState.neonStyle !== "open"

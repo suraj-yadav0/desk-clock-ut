@@ -11,7 +11,8 @@ Item {
     property bool compactMode: false
 
     readonly property var parts: clockState.clockParts
-    readonly property real heroSize: Math.min(width * 0.24, height * 0.34) * clockState.clockScale
+    readonly property bool compactTiles: compactMode && height < units.gu(34)
+    readonly property real heroSize: Math.min(width * (compactTiles ? 0.30 : 0.27), height * (compactTiles ? 0.54 : 0.40)) * clockState.clockScale
     readonly property bool ringMode: clockState.bentoPillStyle === "ring"
     readonly property var wxInfo: Helpers.wmoWeatherInfo(
         weatherService ? weatherService.weatherCode : 0,
@@ -50,13 +51,15 @@ Item {
 
     Column {
         anchors.centerIn: parent
-        width: Math.min(parent.width * 0.94, units.gu(72))
-        spacing: units.gu(1.4)
+        width: bentoRoot.compactMode ? (parent.width * 0.94) : Math.min(parent.width * 0.94, units.gu(92))
+        spacing: bentoRoot.compactMode ? units.gu(1.0) : units.gu(1.4)
 
         // Hero clock tile
         Item {
             width: parent.width
-            height: Math.max(units.gu(15), bentoRoot.height * 0.48)
+            height: bentoRoot.compactTiles
+                ? Math.max(units.gu(15), bentoRoot.height * 0.72)
+                : Math.max(units.gu(15), bentoRoot.height * 0.52)
 
             SurfaceFrame {
                 anchors.fill: parent
@@ -120,10 +123,46 @@ Item {
             }
         }
 
-        // 3 Modular complication tiles
-        Row {
+        // Compact single-line summary when short in compactMode
+        Rectangle {
+            visible: bentoRoot.compactTiles
             width: parent.width
-            height: Math.max(units.gu(9.5), bentoRoot.height * 0.3)
+            height: units.gu(3.6)
+            radius: units.gu(1.2)
+            color: Helpers.rgba(clockState.effectiveFg, 0.06)
+
+            Row {
+                anchors.centerIn: parent
+                spacing: units.gu(1.8)
+                Text {
+                    text: (weatherService && weatherService.hasData) ? (clockState.weatherCity + " " + weatherService.formatTemp(weatherService.temperatureC)) : clockState.weatherCity
+                    color: clockState.effectiveAccent
+                    font.family: clockState.fontFamily
+                    font.pixelSize: units.dp(12.5)
+                    font.bold: true
+                }
+                Text {
+                    text: "Day " + Math.round(parts.dayProgress * 100) + "%"
+                    color: clockState.effectiveMin
+                    font.family: "Ubuntu Mono"
+                    font.pixelSize: units.dp(12.5)
+                    font.bold: true
+                }
+                Text {
+                    text: (powerAndSensors && powerAndSensors.batteryAvailable) ? (powerAndSensors.batteryLevel + "%") : (clockState.shouldKeepAwake ? "AON" : "AUTO")
+                    color: clockState.effectiveFg
+                    opacity: 0.8
+                    font.family: "Ubuntu Mono"
+                    font.pixelSize: units.dp(12.5)
+                }
+            }
+        }
+
+        // 3 Modular complication tiles (hidden when compactTiles switches to single-line summary)
+        Row {
+            visible: !bentoRoot.compactTiles
+            width: parent.width
+            height: Math.max(units.gu(9.5), bentoRoot.height * 0.30)
             spacing: units.gu(1.2)
 
             // Tile 1: Live Weather

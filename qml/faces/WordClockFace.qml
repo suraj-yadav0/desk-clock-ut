@@ -8,18 +8,20 @@ Item {
 
     readonly property var parts: clockState.clockParts
     readonly property var wordState: Helpers.wordClockState(parts.hours24, parts.minutes)
-    readonly property real cellSize: Math.min(width * 0.78 / 11, height * 0.74 / 10) * clockState.clockScale
+    readonly property real cellSize: Math.min(width * (compactMode ? 0.82 : 0.86) / 11, height * (compactMode ? 0.78 : 0.84) / 10) * clockState.clockScale
     readonly property real boardW: cellSize * 11
     readonly property real boardH: cellSize * 10
 
     Column {
         anchors.centerIn: parent
-        spacing: Math.max(8, wordRoot.height * 0.03)
+        spacing: Math.max(compactMode ? 6 : 8, wordRoot.height * (compactMode ? 0.02 : 0.03))
+        transformOrigin: Item.Center
+        scale: Math.min(1.0, (wordRoot.width * 0.94) / Math.max(1, implicitWidth), (wordRoot.height * 0.92) / Math.max(1, implicitHeight))
 
         Item {
             anchors.horizontalCenter: parent.horizontalCenter
-            width: wordRoot.boardW + 28
-            height: wordRoot.boardH + 28
+            width: wordRoot.boardW + (wordRoot.compactMode ? 20 : 28)
+            height: wordRoot.boardH + (wordRoot.compactMode ? 20 : 28)
 
             Rectangle {
                 anchors.fill: parent

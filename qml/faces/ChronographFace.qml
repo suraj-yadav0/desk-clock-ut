@@ -8,7 +8,7 @@ Item {
     property var powerAndSensors: null
     property bool compactMode: false
 
-    readonly property real dialSize: Math.min(width * 0.88, height * 0.84) * clockState.clockScale
+    readonly property real dialSize: Math.min(width * 0.92, height * 0.90) * clockState.clockScale
 
     Canvas {
         id: chronoCanvas

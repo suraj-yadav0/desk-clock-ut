@@ -8,12 +8,14 @@ Item {
 
     readonly property var parts: clockState.clockParts
     readonly property int cardCount: clockState.showSeconds ? 3 : 2
-    readonly property real cardWidth: Math.min((width * 0.86) / cardCount, height * 0.46) * clockState.clockScale
+    readonly property real cardWidth: Math.min((width * 0.90) / cardCount, height * (compactMode ? 0.50 : 0.55)) * clockState.clockScale
     readonly property real cardHeight: cardWidth * 1.14
 
     Column {
         anchors.centerIn: parent
-        spacing: Math.max(12, flipRoot.height * 0.05)
+        spacing: Math.max(compactMode ? 8 : 12, flipRoot.height * (compactMode ? 0.035 : 0.05))
+        transformOrigin: Item.Center
+        scale: Math.min(1.0, (flipRoot.width * 0.94) / Math.max(1, implicitWidth), (flipRoot.height * 0.94) / Math.max(1, implicitHeight))
 
         Row {
             anchors.horizontalCenter: parent.horizontalCenter

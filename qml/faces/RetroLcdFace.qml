@@ -34,7 +34,10 @@ Item {
         return { bezel: "#1C1F22", screen: "#9CAD93", ink: "#182117", ghost: Qt.rgba(0.09, 0.13, 0.09, 0.1), border: "#667460" };
     }
 
-    readonly property real digitW: Math.min(width * 0.125, height * 0.25) * clockState.clockScale
+    readonly property real digitW: Math.min(
+        width * (clockState.showSeconds ? (compactMode ? 0.125 : 0.138) : (compactMode ? 0.165 : 0.185)),
+        height * (compactMode ? 0.28 : 0.34)
+    ) * clockState.clockScale
     readonly property real digitH: digitW * 1.72
     readonly property var weekDays: ["SU", "MO", "TU", "WE", "TH", "FR", "SA"]
     readonly property int curDayIdx: clockState.now.getDay()
@@ -42,8 +45,8 @@ Item {
     // Outer watch / desk module bezel
     Rectangle {
         anchors.centerIn: parent
-        width: Math.min(parent.width * 0.94, lcdScreen.width + units.gu(3.6))
-        height: Math.min(parent.height * 0.88, lcdScreen.height + units.gu(3.6))
+        width: Math.min(parent.width * 0.96, lcdScreen.width + (lcdRoot.compactMode ? units.gu(2.2) : units.gu(3.6)))
+        height: Math.min(parent.height * 0.92, lcdScreen.height + (lcdRoot.compactMode ? units.gu(2.2) : units.gu(3.6)))
         radius: units.gu(2.4)
         color: lcdRoot.palette.bezel
         border.width: 2
@@ -53,8 +56,8 @@ Item {
         Rectangle {
             id: lcdScreen
             anchors.centerIn: parent
-            width: Math.max(lcdBody.implicitWidth + units.gu(4), units.gu(32))
-            height: lcdBody.implicitHeight + units.gu(3)
+            width: Math.max(lcdBody.implicitWidth + (lcdRoot.compactMode ? units.gu(2.6) : units.gu(4)), units.gu(28))
+            height: lcdBody.implicitHeight + (lcdRoot.compactMode ? units.gu(2.2) : units.gu(3))
             radius: units.gu(1.4)
             color: lcdRoot.palette.screen
             border.width: 2

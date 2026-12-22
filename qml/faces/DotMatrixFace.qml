@@ -14,17 +14,19 @@ Item {
     readonly property string m1: parts.minStr.charAt(1)
     readonly property bool colonOn: !clockState.blinkColon || (parts.seconds % 2 === 0)
 
-    readonly property real digitW: Math.min(width * 0.16, height * 0.34) * clockState.clockScale
+    readonly property real digitW: Math.min(width * (compactMode ? 0.165 : 0.18), height * (compactMode ? 0.36 : 0.42)) * clockState.clockScale
     readonly property real digitH: digitW * 1.4
 
     Column {
         anchors.centerIn: parent
-        spacing: Math.max(12, matrixRoot.height * 0.05)
+        spacing: Math.max(compactMode ? 8 : 12, matrixRoot.height * (compactMode ? 0.032 : 0.05))
+        transformOrigin: Item.Center
+        scale: Math.min(1.0, (matrixRoot.width * 0.94) / Math.max(1, implicitWidth), (matrixRoot.height * 0.92) / Math.max(1, implicitHeight))
 
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
-            width: matrixRow.implicitWidth + 32
-            height: matrixRow.implicitHeight + 28
+            width: matrixRow.implicitWidth + (matrixRoot.compactMode ? 22 : 32)
+            height: matrixRow.implicitHeight + (matrixRoot.compactMode ? 20 : 28)
             radius: 16
             color: Qt.rgba(0, 0, 0, clockState.effectiveLightTheme ? 0.08 : 0.42)
             border.width: 1

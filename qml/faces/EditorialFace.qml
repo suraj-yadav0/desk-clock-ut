@@ -8,13 +8,18 @@ Item {
     property bool compactMode: false
 
     readonly property var parts: clockState.clockParts
-    readonly property real baseSize: Math.min(width * (clockState.editorialStacked ? 0.56 : 0.27), height * (clockState.editorialStacked ? 0.34 : 0.52)) * clockState.clockScale
+    readonly property real baseSize: Math.min(
+        width * (clockState.editorialStacked ? (compactMode ? 0.60 : 0.68) : (compactMode ? 0.30 : 0.33)),
+        height * (clockState.editorialStacked ? (compactMode ? 0.38 : 0.42) : (compactMode ? 0.58 : 0.66))
+    ) * clockState.clockScale
     readonly property bool colonVisible: !clockState.blinkColon || (parts.seconds % 2 === 0)
 
     Column {
         anchors.centerIn: parent
-        spacing: Math.max(8, faceRoot.height * 0.03)
-        width: parent.width * 0.94
+        spacing: Math.max(compactMode ? 5 : 8, faceRoot.height * (compactMode ? 0.02 : 0.03))
+        width: parent.width * 0.96
+        transformOrigin: Item.Center
+        scale: Math.min(1.0, (faceRoot.width * 0.94) / Math.max(1, implicitWidth), (faceRoot.height * 0.94) / Math.max(1, implicitHeight))
 
         // Stacked mode (hours over minutes)
         Column {

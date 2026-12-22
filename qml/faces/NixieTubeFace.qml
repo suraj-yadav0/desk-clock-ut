@@ -32,12 +32,17 @@ Item {
         return "#FFD7A8";
     }
 
-    readonly property real tubeW: Math.min(width * (clockState.showSeconds ? 0.135 : 0.18), height * 0.28) * clockState.clockScale
+    readonly property real tubeW: Math.min(
+        width * (clockState.showSeconds ? (compactMode ? 0.135 : 0.145) : (compactMode ? 0.185 : 0.20)),
+        height * (compactMode ? 0.30 : 0.34)
+    ) * clockState.clockScale
     readonly property real tubeH: tubeW * 1.85
 
     Column {
         anchors.centerIn: parent
-        spacing: Math.max(10, nixieRoot.height * 0.04)
+        spacing: Math.max(compactMode ? 6 : 10, nixieRoot.height * (compactMode ? 0.028 : 0.04))
+        transformOrigin: Item.Center
+        scale: Math.min(1.0, (nixieRoot.width * 0.94) / Math.max(1, implicitWidth), (nixieRoot.height * 0.92) / Math.max(1, implicitHeight))
 
         Row {
             anchors.horizontalCenter: parent.horizontalCenter

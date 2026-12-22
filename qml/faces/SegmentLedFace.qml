@@ -16,12 +16,17 @@ Item {
     readonly property string s1: parts.secStr.charAt(1)
     readonly property bool colonLit: !clockState.blinkColon || (parts.seconds % 2 === 0)
 
-    readonly property real digitW: Math.min(width * (clockState.showSeconds ? 0.13 : 0.17), height * 0.28) * clockState.clockScale
+    readonly property real digitW: Math.min(
+        width * (clockState.showSeconds ? (compactMode ? 0.138 : 0.148) : (compactMode ? 0.185 : 0.20)),
+        height * (compactMode ? 0.30 : 0.36)
+    ) * clockState.clockScale
     readonly property real digitH: digitW * 1.72
 
     Column {
         anchors.centerIn: parent
-        spacing: Math.max(14, segRoot.height * 0.06)
+        spacing: Math.max(compactMode ? 8 : 14, segRoot.height * (compactMode ? 0.035 : 0.06))
+        transformOrigin: Item.Center
+        scale: Math.min(1.0, (segRoot.width * 0.94) / Math.max(1, implicitWidth), (segRoot.height * 0.92) / Math.max(1, implicitHeight))
 
         Item {
             id: segRowWrapper

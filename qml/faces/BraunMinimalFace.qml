@@ -16,12 +16,12 @@ Item {
     readonly property color textSecondary: clockState.isNightActive ? "#B91C1C" : (isLightChassis ? "#5A5D64" : "#9CA3AF")
     readonly property color braunAccent: clockState.isNightActive ? "#FF6961" : "#F59E0B"
 
-    readonly property real digitSize: Math.min(width * 0.22, height * 0.34) * clockState.clockScale
+    readonly property real digitSize: Math.min(width * (compactMode ? 0.24 : 0.26), height * (compactMode ? 0.36 : 0.44)) * clockState.clockScale
 
     Rectangle {
         anchors.centerIn: parent
-        width: Math.min(parent.width * 0.92, units.gu(64))
-        height: Math.min(parent.height * 0.88, braunCol.implicitHeight + units.gu(5))
+        width: braunRoot.compactMode ? (parent.width * 0.94) : Math.min(parent.width * 0.94, units.gu(86))
+        height: Math.min(parent.height * 0.92, braunCol.implicitHeight + (braunRoot.compactMode ? units.gu(3.2) : units.gu(5)))
         radius: units.gu(1.8)
         color: braunRoot.chassisBg
         border.width: 2
@@ -30,8 +30,8 @@ Item {
         Column {
             id: braunCol
             anchors.centerIn: parent
-            width: parent.width - units.gu(5.6)
-            spacing: Math.max(10, braunRoot.height * 0.045)
+            width: parent.width - (braunRoot.compactMode ? units.gu(3.6) : units.gu(5.6))
+            spacing: Math.max(braunRoot.compactMode ? 7 : 10, braunRoot.height * (braunRoot.compactMode ? 0.032 : 0.045))
 
             // Top row: Dieter Rams speaker grille dot matrix + model label + AM/PM
             Row {

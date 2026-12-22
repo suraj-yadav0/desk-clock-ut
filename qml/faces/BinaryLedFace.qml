@@ -9,11 +9,13 @@ Item {
     readonly property var parts: clockState.clockParts
     readonly property int dispHour: clockState.use24h ? parts.hours24 : parts.hours12
     readonly property var cols: Helpers.binaryClockColumns(dispHour, parts.minutes, parts.seconds)
-    readonly property real dotSize: Math.min(width * 0.095, height * 0.125) * clockState.clockScale
+    readonly property real dotSize: Math.min(width * (compactMode ? 0.105 : 0.115), height * (compactMode ? 0.14 : 0.155)) * clockState.clockScale
 
     Column {
         anchors.centerIn: parent
-        spacing: Math.max(14, binRoot.height * 0.05)
+        spacing: Math.max(compactMode ? 8 : 14, binRoot.height * (compactMode ? 0.03 : 0.05))
+        transformOrigin: Item.Center
+        scale: Math.min(1.0, (binRoot.width * 0.94) / Math.max(1, implicitWidth), (binRoot.height * 0.92) / Math.max(1, implicitHeight))
 
         Row {
             anchors.horizontalCenter: parent.horizontalCenter

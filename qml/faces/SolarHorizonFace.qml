@@ -11,19 +11,19 @@ Item {
     property bool compactMode: false
 
     readonly property var parts: clockState.clockParts
-    readonly property real heroSize: Math.min(width * 0.24, height * 0.36) * clockState.clockScale
+    readonly property real heroSize: Math.min(width * (compactMode ? 0.26 : 0.28), height * (compactMode ? 0.40 : 0.44)) * clockState.clockScale
 
     Column {
         anchors.centerIn: parent
-        width: Math.min(parent.width * 0.92, units.gu(68))
-        spacing: Math.max(8, solarRoot.height * 0.03)
+        width: solarRoot.compactMode ? (parent.width * 0.94) : Math.min(parent.width * 0.94, units.gu(88))
+        spacing: Math.max(6, solarRoot.height * (solarRoot.compactMode ? 0.022 : 0.03))
 
         // Circadian sun/moon arc canvas
         Canvas {
             id: solarCanvas
             visible: clockState.solarShowArc
             width: parent.width
-            height: Math.max(units.gu(9), solarRoot.height * 0.26)
+            height: solarRoot.compactMode ? Math.max(units.gu(6.8), solarRoot.height * 0.20) : Math.max(units.gu(9), solarRoot.height * 0.27)
 
             Connections {
                 target: clockState

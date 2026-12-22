@@ -9,7 +9,7 @@ Item {
     property bool compactMode: false
 
     readonly property var parts: clockState.clockParts
-    readonly property real ringBox: Math.min(width * 0.86, height * 0.84) * clockState.clockScale
+    readonly property real ringBox: Math.min(width * 0.92, height * 0.90) * clockState.clockScale
 
     Item {
         anchors.centerIn: parent

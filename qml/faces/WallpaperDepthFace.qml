@@ -9,7 +9,7 @@ Item {
     property bool compactMode: false
 
     readonly property var parts: clockState.clockParts
-    readonly property real heroSize: Math.min(width * 0.34, height * 0.44) * clockState.clockScale
+    readonly property real heroSize: Math.min(width * (compactMode ? 0.34 : 0.38), height * (compactMode ? 0.46 : 0.54)) * clockState.clockScale
     readonly property bool colonLit: !clockState.blinkColon || (parts.seconds % 2 === 0)
 
     Item {
@@ -19,8 +19,8 @@ Item {
             if (clockState.wallpaperAlign === "bottom") return Math.max(8, parent.height - height - parent.height * 0.04);
             return (parent.height - height) / 2;
         }
-        width: Math.min(parent.width * 0.9, Math.max(glassContent.implicitWidth + 56, parent.width * 0.68))
-        height: Math.min(parent.height * 0.86, glassContent.implicitHeight + 48)
+        width: Math.min(parent.width * 0.94, Math.max(glassContent.implicitWidth + (glassRoot.compactMode ? 36 : 64), parent.width * (glassRoot.compactMode ? 0.72 : 0.80)))
+        height: Math.min(parent.height * 0.90, glassContent.implicitHeight + (glassRoot.compactMode ? 32 : 52))
 
         SurfaceFrame {
             id: glassCard

@@ -19,11 +19,15 @@ var FACES = [
     { id: "solar", name: "Solar Horizon", subtitle: "Circadian sun arc and weather readout", source: "SolarHorizonFace.qml", category: "ambient" },
     { id: "bento", name: "StandBy Bento", subtitle: "Clock paired with modular mini-tiles", source: "StandbyBentoFace.qml", category: "ambient" },
     { id: "word", name: "Word Clock", subtitle: "Illuminated English letter grid", source: "WordClockFace.qml", category: "modern" },
-    { id: "binary", name: "Binary LED", subtitle: "BCD binary columns for hours, mins, secs", source: "BinaryLedFace.qml", category: "retro" }
+    { id: "binary", name: "Binary LED", subtitle: "BCD binary columns for hours, mins, secs", source: "BinaryLedFace.qml", category: "retro" },
+    { id: "poster_max", name: "Poster Max", subtitle: "Edge-to-edge numerals filling viewport", source: "PosterMaxFace.qml", category: "modern" },
+    { id: "ultra_modular", name: "Ultra Modular", subtitle: "Precision dial with adaptive corner widgets", source: "UltraModularFace.qml", category: "horology" },
+    { id: "giant_split", name: "Kinetic Split", subtitle: "Asymmetric split hour & minute panels", source: "GiantSplitFace.qml", category: "modern" },
+    { id: "chrono_ring", name: "Chrono Ring", subtitle: "Full-bleed progress track with bold time", source: "MinimalChronoRingFace.qml", category: "ambient" }
 ];
 
 var FACE_CATEGORIES = [
-    { id: "all", name: "All (19)" },
+    { id: "all", name: "All (23)" },
     { id: "modern", name: "Modern" },
     { id: "retro", name: "Retro" },
     { id: "horology", name: "Horology" },
@@ -253,6 +257,54 @@ var STYLE_PRESETS = [
         surfaceStyle: "glass",
         digitFinish: "solid",
         options: { bentoPillStyle: "ring", dualToneDigits: true, clockScale: 1.0 }
+    },
+    {
+        id: "poster_max_edge",
+        name: "Poster Max Edge",
+        subtitle: "Viewport-filling numerals with adaptive gradient finish",
+        faceId: "poster_max",
+        themeId: "midnight",
+        fontFamily: "Antonio",
+        bgMode: "mesh",
+        surfaceStyle: "glass",
+        digitFinish: "gradient",
+        options: { posterMaxLayout: "auto", dualToneDigits: true, clockScale: 1.0 }
+    },
+    {
+        id: "ultra_field",
+        name: "Ultra Field Dial",
+        subtitle: "Precision dial with adaptive corner complications",
+        faceId: "ultra_modular",
+        themeId: "titanium_slate",
+        fontFamily: "Inter Variable",
+        bgMode: "rings",
+        surfaceStyle: "matte",
+        digitFinish: "solid",
+        options: { ultraDialMode: "hybrid", analogSecondsMode: "smooth", dualToneDigits: true, clockScale: 1.0 }
+    },
+    {
+        id: "kinetic_split_atelier",
+        name: "Kinetic Split",
+        subtitle: "Architectural hour and minute panels on obsidian",
+        faceId: "giant_split",
+        themeId: "gold_atelier",
+        fontFamily: "Poppins",
+        bgMode: "solid",
+        surfaceStyle: "glass",
+        digitFinish: "solid",
+        options: { giantSplitStyle: "panels", dualToneDigits: true, clockScale: 1.0 }
+    },
+    {
+        id: "chrono_horizon",
+        name: "Chrono Ring",
+        subtitle: "Full-bleed progress track in glowing VFD teal",
+        faceId: "chrono_ring",
+        themeId: "vfd_teal",
+        fontFamily: "Inter Variable",
+        bgMode: "horizon",
+        surfaceStyle: "outline",
+        digitFinish: "solid",
+        options: { chronoRingShape: "auto", analogSecondsMode: "smooth", dualToneDigits: true, clockScale: 1.0 }
     }
 ];
 
@@ -307,6 +359,22 @@ function findPreset(presetId) {
         if (STYLE_PRESETS[i].id === presetId) return STYLE_PRESETS[i];
     }
     return STYLE_PRESETS[0];
+}
+
+function computeFaceMetrics(w, h, compactMode) {
+    var safeW = Math.max(1, w || 1);
+    var safeH = Math.max(1, h || 1);
+    var aspect = safeW / safeH;
+    var isCompact = !!compactMode;
+    return {
+        compact: isCompact,
+        isWide: aspect >= 1.25,
+        isTall: aspect <= 0.88,
+        aspect: aspect,
+        fillW: safeW * (isCompact ? 0.94 : 0.96),
+        fillH: safeH * (isCompact ? 0.92 : 0.94),
+        padScale: isCompact ? 0.72 : 1.0
+    };
 }
 
 function circadianSkyColors(date) {

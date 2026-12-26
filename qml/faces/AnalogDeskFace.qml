@@ -32,6 +32,8 @@ Item {
             }
             onWidthChanged: requestPaint()
             onHeightChanged: requestPaint()
+            onVisibleChanged: if (visible) requestPaint()
+            Component.onCompleted: requestPaint()
 
             onPaint: {
                 var ctx = getContext("2d");

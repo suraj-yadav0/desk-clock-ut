@@ -243,9 +243,29 @@ MainView {
                 weatherService: weather
             });
             verify(obj !== null);
+            compare(obj.tabs.length, 4);
             for (var t = 0; t < obj.tabs.length; t++) {
                 obj.activeTab = t;
                 wait(20);
+            }
+            obj.activeTab = 0;
+            var clockSubs = ["faces", "face_options", "format"];
+            for (var cs = 0; cs < clockSubs.length; cs++) {
+                obj.clockSubTab = clockSubs[cs];
+                wait(15);
+            }
+            obj.clockSubTab = "faces";
+            obj.activeTab = 1;
+            var styleSubs = ["colors", "type", "backdrop"];
+            for (var ss = 0; ss < styleSubs.length; ss++) {
+                obj.styleSubTab = styleSubs[ss];
+                wait(15);
+            }
+            obj.activeTab = 3;
+            var deskSubs = ["night", "screen", "sound"];
+            for (var ds = 0; ds < deskSubs.length; ds++) {
+                obj.deskSubTab = deskSubs[ds];
+                wait(15);
             }
             obj.activeTab = 0;
             var cats = Helpers.FACE_CATEGORIES;
@@ -385,6 +405,223 @@ MainView {
             for (var w2 = 0; w2 < state.enabledWidgets.length; w2++) {
                 state.activeWidgetIndex = w2;
                 wait(20);
+            }
+
+            state.resetDefaults();
+        }
+
+        function test_13_settings_live_preview() {
+            state.resetDefaults();
+            state.enabledWidgetsJson = '["weather","pomodoro"]';
+
+            var comp = Qt.createComponent("../../qml/settings/SettingsSheet.qml");
+            verify(comp.status === Component.Ready, comp.errorString());
+            var obj = createTemporaryObject(comp, testHarness, {
+                width: 820,
+                height: 400,
+                clockState: state,
+                powerAndSensors: power,
+                weatherService: weather
+            });
+            verify(obj !== null);
+            wait(120);
+
+            var previewPane = findByObjectName(obj, "livePreviewPane");
+            var previewStage = findByObjectName(obj, "previewStage");
+            var controlsPane = findByObjectName(obj, "controlsPane");
+            var controlsFlick = findByObjectName(obj, "controlsFlickable");
+            var fullOverlay = findByObjectName(obj, "fullScreenPreviewOverlay");
+            var collapsedBar = findByObjectName(obj, "collapsedPreviewBar");
+
+            verify(previewPane !== null);
+            verify(previewStage !== null);
+            verify(controlsPane !== null);
+            verify(controlsFlick !== null);
+            verify(fullOverlay !== null);
+            verify(collapsedBar !== null);
+
+            // Landscape splits preview on left and controls on right
+            compare(obj.isLandscapeStudio, true);
+            compare(previewPane.effectiveCollapsed, false);
+            verify(previewPane.width >= 200);
+            verify(controlsPane.width >= 240);
+            verify(controlsPane.x >= previewPane.x + previewPane.width);
+
+            // Scrolling settings list keeps preview fixed in place
+            var initialPreviewY = previewPane.y;
+            controlsFlick.contentY = 220;
+            wait(30);
+            compare(previewPane.y, initialPreviewY);
+            compare(previewStage.active, true);
+
+            // Preview stays active across all primary customization tabs
+            for (var i = 0; i < obj.tabs.length; i++) {
+                obj.activeTab = i;
+                wait(40);
+                compare(previewStage.active, true);
+                compare(previewPane.visible, true);
+            }
+
+            // Switching sub-tabs resets scroll offset cleanly
+            obj.activeTab = 0;
+            obj.clockSubTab = "faces";
+            wait(20);
+            controlsFlick.contentY = 180;
+            obj.clockSubTab = "face_options";
+            wait(20);
+            compare(controlsFlick.contentY, 0);
+
+            // Desk -> Night & Dim enables dimmer preview while Style keeps colors undimmed by default
+            state.dimmerLevel = 0.65;
+            obj.activeTab = 1;
+            obj.styleSubTab = "colors";
+            wait(30);
+            compare(previewStage.showDimmer, false);
+            obj.activeTab = 3;
+            obj.deskSubTab = "night";
+            wait(30);
+            compare(previewStage.showDimmer, true);
+            state.dimmerLevel = 0.0;
+
+            // Widgets tab (2) forces split widget preview without mutating collapsed preference
+            state.widgetsCollapsed = true;
+            obj.activeTab = 2;
+            wait(40);
+            compare(previewStage.showWidgets, true);
+            compare(state.widgetsCollapsed, true);
+
+            // Desk -> Screen & Stand updates orientation aspect ratio and status strip preview
+            obj.activeTab = 3;
+            obj.deskSubTab = "screen";
+            state.orientationMode = "portrait";
+            wait(40);
+            compare(previewStage.isTargetPortrait, true);
+            compare(previewStage.showStatusBar, true);
+            state.orientationMode = "auto";
+
+            // Stepping face and toggling layout preview work without breaking saved mode
+            var startFace = state.faceId;
+            previewPane.stepFace(1);
+            wait(30);
+            verify(state.faceId !== startFace);
+            var savedLayoutMode = state.layoutMode;
+            previewPane.cycleLayoutPreview();
+            wait(20);
+            compare(state.layoutMode, savedLayoutMode);
+
+            // Full-screen inspect pauses inline preview and renders full overlay
+            obj.fullScreenPreviewOpen = true;
+            wait(40);
+            compare(fullOverlay.visible, true);
+            compare(previewStage.active, false);
+            obj.fullScreenPreviewOpen = false;
+            wait(40);
+            compare(fullOverlay.visible, false);
+            compare(previewStage.active, true);
+
+            // Portrait stacks preview above controls and auto-minimizes on Desk -> Sound & Reset
+            obj.width = 380;
+            obj.height = 780;
+            obj.activeTab = 0;
+            obj.clockSubTab = "faces";
+            wait(220);
+            compare(obj.isLandscapeStudio, false);
+            verify(controlsPane.y >= previewPane.y + previewPane.height);
+            compare(previewPane.effectiveCollapsed, false);
+
+            obj.activeTab = 3;
+            obj.deskSubTab = "sound";
+            wait(220);
+            compare(previewPane.effectiveCollapsed, true);
+            compare(collapsedBar.visible, true);
+
+            obj.activeTab = 1;
+            wait(220);
+            compare(previewPane.effectiveCollapsed, false);
+
+            state.enabledWidgetsJson = '["weather","pomodoro","timer","world","note","progress","system"]';
+            state.resetDefaults();
+        }
+
+        function test_14_all_faces_resize_bounds() {
+            state.resetDefaults();
+            state.clockScale = 1.3;
+            state.showSeconds = true;
+            state.use24h = false;
+            state.dateStyle = "long";
+            state.showWeekNumber = true;
+            state.drumMode = "tape";
+
+            var viewports = [
+                { w: 340, h: 720, compact: false },
+                { w: 480, h: 220, compact: true },
+                { w: 240, h: 340, compact: true },
+                { w: 800, h: 380, compact: false }
+            ];
+
+            for (var i = 0; i < Helpers.FACES.length; i++) {
+                var face = Helpers.FACES[i];
+                state.faceId = face.id;
+                var comp = Qt.createComponent("../../qml/faces/" + face.source);
+                verify(comp.status === Component.Ready, face.id + ": " + comp.errorString());
+
+                for (var v = 0; v < viewports.length; v++) {
+                    var vp = viewports[v];
+                    var obj = createTemporaryObject(comp, testHarness, {
+                        width: vp.w,
+                        height: vp.h,
+                        clockState: state,
+                        weatherService: weather,
+                        powerAndSensors: power,
+                        compactMode: vp.compact
+                    });
+                    verify(obj !== null, face.id + " failed at " + vp.w + "x" + vp.h);
+                    wait(10);
+
+                    var kids = obj.children || [];
+                    for (var k = 0; k < kids.length; k++) {
+                        var child = kids[k];
+                        if (!child || child.width === undefined || !child.visible || child.width <= 0 || child.height <= 0) {
+                            continue;
+                        }
+                        var tl = child.mapToItem(obj, 0, 0);
+                        var br = child.mapToItem(obj, child.width, child.height);
+                        verify(tl.x >= -2.0, face.id + " left overflow at " + vp.w + "x" + vp.h + ": " + tl.x);
+                        verify(tl.y >= -2.0, face.id + " top overflow at " + vp.w + "x" + vp.h + ": " + tl.y);
+                        verify(br.x <= vp.w + 2.0, face.id + " right overflow at " + vp.w + "x" + vp.h + ": " + br.x + " > " + vp.w);
+                        verify(br.y <= vp.h + 2.0, face.id + " bottom overflow at " + vp.w + "x" + vp.h + ": " + br.y + " > " + vp.h);
+                    }
+                    obj.destroy();
+                }
+            }
+
+            // Also verify RotaryDrumFace rings mode and EditorialFace inline mode stay inside bounds
+            state.drumMode = "rings";
+            state.editorialStacked = false;
+            var extraFaces = ["RotaryDrumFace.qml", "EditorialFace.qml", "PosterTypeFace.qml"];
+            state.posterStacked = false;
+            for (var e = 0; e < extraFaces.length; e++) {
+                var eComp = Qt.createComponent("../../qml/faces/" + extraFaces[e]);
+                verify(eComp.status === Component.Ready, eComp.errorString());
+                var eObj = createTemporaryObject(eComp, testHarness, {
+                    width: 320,
+                    height: 640,
+                    clockState: state,
+                    weatherService: weather,
+                    powerAndSensors: power,
+                    compactMode: false
+                });
+                verify(eObj !== null);
+                wait(10);
+                var eKids = eObj.children || [];
+                for (var ek = 0; ek < eKids.length; ek++) {
+                    var ec = eKids[ek];
+                    if (!ec || ec.width === undefined || !ec.visible || ec.width <= 0 || ec.height <= 0) continue;
+                    var etl = ec.mapToItem(eObj, 0, 0);
+                    var ebr = ec.mapToItem(eObj, ec.width, ec.height);
+                    verify(etl.x >= -2.0 && etl.y >= -2.0 && ebr.x <= 322.0 && ebr.y <= 642.0, extraFaces[e] + " overflow");
+                }
+                eObj.destroy();
             }
 
             state.resetDefaults();

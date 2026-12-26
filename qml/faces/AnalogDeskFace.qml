@@ -7,16 +7,19 @@ Item {
     property bool compactMode: false
 
     readonly property bool hideFooterDate: compactMode && clockState.analogShowDateWindow && height < width * 0.85
-    readonly property real dialSize: Math.min(width * 0.90, height * (hideFooterDate ? 0.90 : 0.82)) * clockState.clockScale
+    readonly property real maxDialSize: Math.min(width * 0.94, height * (hideFooterDate ? 0.94 : 0.82))
+    readonly property real dialSize: Math.max(Math.min(120, maxDialSize), Math.min(maxDialSize, Math.min(width * 0.84, height * (hideFooterDate ? 0.84 : 0.74)) * clockState.clockScale))
 
     Column {
         anchors.centerIn: parent
         spacing: Math.max(6, analogRoot.height * (analogRoot.compactMode ? 0.02 : 0.03))
+        transformOrigin: Item.Center
+        scale: Math.min(1.0, (analogRoot.width * 0.96) / Math.max(1, implicitWidth), (analogRoot.height * 0.95) / Math.max(1, implicitHeight))
 
         Canvas {
             id: dialCanvas
             anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.max(120, analogRoot.dialSize)
+            width: Math.max(80, analogRoot.dialSize)
             height: width
 
             Connections {

@@ -17,9 +17,13 @@ Item {
     readonly property string displayFont: clockState.fontFamily
 
     Item {
+        id: posterCluster
         anchors.centerIn: parent
-        width: Math.min(parent.width * 0.96, mainCluster.implicitWidth + sideRail.width + units.gu(2.4))
-        height: Math.min(parent.height * 0.94, mainCluster.implicitHeight)
+        readonly property real railGap: posterRoot.compactMode ? units.gu(1.0) : units.gu(1.5)
+        width: mainCluster.implicitWidth + sideRail.width + railGap
+        height: Math.max(units.gu(14), mainCluster.implicitHeight)
+        transformOrigin: Item.Center
+        scale: Math.min(1.0, (posterRoot.width * 0.95) / Math.max(1, width), (posterRoot.height * 0.94) / Math.max(1, height))
 
         // Vertical rotated date + week rail on the right edge
         Item {
@@ -27,7 +31,7 @@ Item {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             width: posterRoot.compactMode ? units.gu(3.2) : units.gu(4.2)
-            height: Math.max(units.gu(14), mainCluster.height * 0.88)
+            height: Math.max(units.gu(14), mainCluster.implicitHeight * 0.88)
 
             Rectangle {
                 anchors.left: parent.left
@@ -48,6 +52,8 @@ Item {
                 Row {
                     anchors.centerIn: parent
                     spacing: units.gu(1.4)
+                    transformOrigin: Item.Center
+                    scale: Math.min(1.0, (sideRail.height * 0.92) / Math.max(1, implicitWidth))
 
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
@@ -87,14 +93,11 @@ Item {
         Item {
             id: mainCluster
             anchors.left: parent.left
-            anchors.right: sideRail.left
-            anchors.rightMargin: posterRoot.compactMode ? units.gu(1.0) : units.gu(1.5)
             anchors.verticalCenter: parent.verticalCenter
             implicitWidth: stacked ? stackedCol.implicitWidth : splitRow.implicitWidth
             implicitHeight: stacked ? stackedCol.implicitHeight : splitRow.implicitHeight
+            width: implicitWidth
             height: implicitHeight
-            transformOrigin: Item.Center
-            scale: Math.min(1.0, (posterRoot.width * 0.94 - sideRail.width - units.gu(2.4)) / Math.max(1, implicitWidth), (posterRoot.height * 0.92) / Math.max(1, implicitHeight))
 
             Column {
                 id: stackedCol

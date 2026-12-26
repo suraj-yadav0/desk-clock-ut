@@ -19,6 +19,7 @@ Item {
     readonly property real digitSize: Math.min(width * (compactMode ? 0.24 : 0.26), height * (compactMode ? 0.36 : 0.44)) * clockState.clockScale
 
     Rectangle {
+        id: braunChassis
         anchors.centerIn: parent
         width: braunRoot.compactMode ? (parent.width * 0.94) : Math.min(parent.width * 0.94, units.gu(86))
         height: Math.min(parent.height * 0.92, braunCol.implicitHeight + (braunRoot.compactMode ? units.gu(3.2) : units.gu(5)))
@@ -32,6 +33,8 @@ Item {
             anchors.centerIn: parent
             width: parent.width - (braunRoot.compactMode ? units.gu(3.6) : units.gu(5.6))
             spacing: Math.max(braunRoot.compactMode ? 7 : 10, braunRoot.height * (braunRoot.compactMode ? 0.032 : 0.045))
+            transformOrigin: Item.Center
+            scale: Math.min(1.0, (braunChassis.width * 0.92) / Math.max(1, implicitWidth), (braunChassis.height * 0.90) / Math.max(1, implicitHeight))
 
             // Top row: Dieter Rams speaker grille dot matrix + model label + AM/PM
             Row {
@@ -83,61 +86,69 @@ Item {
             }
 
             // Crisp geometric time row
-            Row {
-                anchors.horizontalCenter: parent.horizontalCenter
-                spacing: Math.max(4, braunRoot.digitSize * 0.06)
+            Item {
+                width: parent.width
+                height: braunTimeRow.implicitHeight * braunTimeRow.scale
 
-                Text {
-                    id: brHour
-                    text: parts.hourStr
-                    color: braunRoot.textPrimary
-                    font.family: clockState.fontFamily
-                    font.pixelSize: Math.max(40, braunRoot.digitSize)
-                    font.weight: Font.Bold
-                    font.letterSpacing: -2
-                }
-
-                Text {
-                    anchors.baseline: brHour.baseline
-                    text: ":"
-                    color: braunRoot.braunAccent
-                    opacity: (!clockState.blinkColon || parts.seconds % 2 === 0) ? 1.0 : 0.2
-                    font.family: clockState.fontFamily
-                    font.pixelSize: Math.max(38, braunRoot.digitSize * 0.94)
-                    font.weight: Font.Medium
-                }
-
-                Text {
-                    anchors.baseline: brHour.baseline
-                    text: parts.minStr
-                    color: braunRoot.textPrimary
-                    font.family: clockState.fontFamily
-                    font.pixelSize: Math.max(40, braunRoot.digitSize)
-                    font.weight: Font.Normal
-                    font.letterSpacing: -2
-                }
-
-                Column {
-                    anchors.verticalCenter: brHour.verticalCenter
-                    spacing: 2
-                    visible: clockState.showSeconds || !clockState.use24h
+                Row {
+                    id: braunTimeRow
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: Math.max(4, braunRoot.digitSize * 0.06)
+                    transformOrigin: Item.Top
+                    scale: Math.min(1.0, parent.width / Math.max(1, implicitWidth))
 
                     Text {
-                        visible: !clockState.use24h
-                        text: parts.ampm
-                        color: braunRoot.braunAccent
+                        id: brHour
+                        text: parts.hourStr
+                        color: braunRoot.textPrimary
                         font.family: clockState.fontFamily
-                        font.pixelSize: Math.max(11, braunRoot.digitSize * 0.19)
-                        font.bold: true
+                        font.pixelSize: Math.max(40, braunRoot.digitSize)
+                        font.weight: Font.Bold
+                        font.letterSpacing: -2
                     }
 
                     Text {
-                        visible: clockState.showSeconds
-                        text: parts.secStr
-                        color: braunRoot.textSecondary
-                        font.family: "Ubuntu Mono"
-                        font.pixelSize: Math.max(14, braunRoot.digitSize * 0.28)
-                        font.bold: true
+                        anchors.baseline: brHour.baseline
+                        text: ":"
+                        color: braunRoot.braunAccent
+                        opacity: (!clockState.blinkColon || parts.seconds % 2 === 0) ? 1.0 : 0.2
+                        font.family: clockState.fontFamily
+                        font.pixelSize: Math.max(38, braunRoot.digitSize * 0.94)
+                        font.weight: Font.Medium
+                    }
+
+                    Text {
+                        anchors.baseline: brHour.baseline
+                        text: parts.minStr
+                        color: braunRoot.textPrimary
+                        font.family: clockState.fontFamily
+                        font.pixelSize: Math.max(40, braunRoot.digitSize)
+                        font.weight: Font.Normal
+                        font.letterSpacing: -2
+                    }
+
+                    Column {
+                        anchors.verticalCenter: brHour.verticalCenter
+                        spacing: 2
+                        visible: clockState.showSeconds || !clockState.use24h
+
+                        Text {
+                            visible: !clockState.use24h
+                            text: parts.ampm
+                            color: braunRoot.braunAccent
+                            font.family: clockState.fontFamily
+                            font.pixelSize: Math.max(11, braunRoot.digitSize * 0.19)
+                            font.bold: true
+                        }
+
+                        Text {
+                            visible: clockState.showSeconds
+                            text: parts.secStr
+                            color: braunRoot.textSecondary
+                            font.family: "Ubuntu Mono"
+                            font.pixelSize: Math.max(14, braunRoot.digitSize * 0.28)
+                            font.bold: true
+                        }
                     }
                 }
             }

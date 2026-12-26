@@ -17,13 +17,15 @@ Item {
         anchors.centerIn: parent
         width: solarRoot.compactMode ? (parent.width * 0.94) : Math.min(parent.width * 0.94, units.gu(88))
         spacing: Math.max(6, solarRoot.height * (solarRoot.compactMode ? 0.022 : 0.03))
+        transformOrigin: Item.Center
+        scale: Math.min(1.0, (solarRoot.width * 0.94) / Math.max(1, implicitWidth), (solarRoot.height * 0.94) / Math.max(1, implicitHeight))
 
         // Circadian sun/moon arc canvas
         Canvas {
             id: solarCanvas
             visible: clockState.solarShowArc
             width: parent.width
-            height: solarRoot.compactMode ? Math.max(units.gu(6.8), solarRoot.height * 0.20) : Math.max(units.gu(9), solarRoot.height * 0.27)
+            height: solarRoot.compactMode ? Math.max(units.gu(4.5), solarRoot.height * 0.20) : Math.max(units.gu(5.5), solarRoot.height * 0.26)
 
             Connections {
                 target: clockState
@@ -115,54 +117,62 @@ Item {
         }
 
         // Hero time
-        Row {
-            anchors.horizontalCenter: parent.horizontalCenter
-            spacing: Math.max(4, solarRoot.heroSize * 0.06)
+        Item {
+            width: parent.width
+            height: solTimeRow.implicitHeight * solTimeRow.scale
 
-            Text {
-                id: solH
-                text: parts.hourStr
-                color: clockState.effectiveFg
-                font.family: clockState.fontFamily
-                font.pixelSize: Math.max(44, solarRoot.heroSize)
-                font.weight: Font.Bold
-            }
-            Text {
-                anchors.baseline: solH.baseline
-                text: ":"
-                color: clockState.effectiveAccent
-                opacity: (!clockState.blinkColon || parts.seconds % 2 === 0) ? 1.0 : 0.22
-                font.family: clockState.fontFamily
-                font.pixelSize: Math.max(40, solarRoot.heroSize * 0.92)
-                font.weight: Font.Light
-            }
-            Text {
-                anchors.baseline: solH.baseline
-                text: parts.minStr
-                color: clockState.effectiveMin
-                font.family: clockState.fontFamily
-                font.pixelSize: Math.max(44, solarRoot.heroSize)
-                font.weight: Font.Medium
-            }
-            Column {
-                anchors.verticalCenter: solH.verticalCenter
-                spacing: 2
-                visible: clockState.showSeconds || !clockState.use24h
+            Row {
+                id: solTimeRow
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: Math.max(4, solarRoot.heroSize * 0.06)
+                transformOrigin: Item.Top
+                scale: Math.min(1.0, parent.width / Math.max(1, implicitWidth))
+
                 Text {
-                    visible: !clockState.use24h
-                    text: parts.ampm
-                    color: clockState.effectiveAccent
+                    id: solH
+                    text: parts.hourStr
+                    color: clockState.effectiveFg
                     font.family: clockState.fontFamily
-                    font.pixelSize: Math.max(12, solarRoot.heroSize * 0.2)
-                    font.bold: true
+                    font.pixelSize: Math.max(44, solarRoot.heroSize)
+                    font.weight: Font.Bold
                 }
                 Text {
-                    visible: clockState.showSeconds
-                    text: parts.secStr
+                    anchors.baseline: solH.baseline
+                    text: ":"
                     color: clockState.effectiveAccent
-                    font.family: "Ubuntu Mono"
-                    font.pixelSize: Math.max(15, solarRoot.heroSize * 0.28)
-                    font.bold: true
+                    opacity: (!clockState.blinkColon || parts.seconds % 2 === 0) ? 1.0 : 0.22
+                    font.family: clockState.fontFamily
+                    font.pixelSize: Math.max(40, solarRoot.heroSize * 0.92)
+                    font.weight: Font.Light
+                }
+                Text {
+                    anchors.baseline: solH.baseline
+                    text: parts.minStr
+                    color: clockState.effectiveMin
+                    font.family: clockState.fontFamily
+                    font.pixelSize: Math.max(44, solarRoot.heroSize)
+                    font.weight: Font.Medium
+                }
+                Column {
+                    anchors.verticalCenter: solH.verticalCenter
+                    spacing: 2
+                    visible: clockState.showSeconds || !clockState.use24h
+                    Text {
+                        visible: !clockState.use24h
+                        text: parts.ampm
+                        color: clockState.effectiveAccent
+                        font.family: clockState.fontFamily
+                        font.pixelSize: Math.max(12, solarRoot.heroSize * 0.2)
+                        font.bold: true
+                    }
+                    Text {
+                        visible: clockState.showSeconds
+                        text: parts.secStr
+                        color: clockState.effectiveAccent
+                        font.family: "Ubuntu Mono"
+                        font.pixelSize: Math.max(15, solarRoot.heroSize * 0.28)
+                        font.bold: true
+                    }
                 }
             }
         }

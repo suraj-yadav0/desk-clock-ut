@@ -150,6 +150,8 @@ Item {
             Row {
                 anchors.centerIn: parent
                 spacing: units.gu(1.4)
+                transformOrigin: Item.Center
+                scale: Math.min(1.0, (parent.width * 0.92) / Math.max(1, implicitWidth))
 
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
@@ -200,6 +202,8 @@ Item {
             id: footerRow
             anchors.centerIn: parent
             spacing: units.gu(1.2)
+            transformOrigin: Item.Center
+            scale: Math.min(1.0, (parent.width - units.gu(2.0)) / Math.max(1, implicitWidth))
 
             Text {
                 anchors.verticalCenter: parent.verticalCenter

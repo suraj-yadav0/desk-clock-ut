@@ -18,13 +18,13 @@ Item {
     }
 
     readonly property real boxW: isStadium
-        ? Math.max(160, width * 0.94 * Math.min(1.05, clockState.clockScale))
-        : Math.max(140, Math.min(width * 0.92, height * 0.92) * clockState.clockScale)
+        ? Math.min(width * 0.96, Math.max(120, width * 0.88 * Math.min(1.08, clockState.clockScale)))
+        : Math.min(width * 0.96, height * 0.94, Math.max(120, Math.min(width * 0.86, height * 0.86) * clockState.clockScale))
     readonly property real boxH: isStadium
-        ? Math.max(120, height * 0.90 * Math.min(1.05, clockState.clockScale))
+        ? Math.min(height * 0.94, Math.max(100, height * 0.86 * Math.min(1.08, clockState.clockScale)))
         : boxW
 
-    readonly property real centerDigitPx: Math.min(boxW * 0.25, boxH * 0.44)
+    readonly property real centerDigitPx: Math.min(boxW * 0.24, boxH * 0.42)
 
     Item {
         id: trackBox
@@ -227,6 +227,8 @@ Item {
             anchors.centerIn: parent
             width: trackBox.width * 0.76
             spacing: ringFaceRoot.compactMode ? units.gu(0.4) : units.gu(0.8)
+            transformOrigin: Item.Center
+            scale: Math.min(1.0, (trackBox.width * 0.78) / Math.max(1, implicitWidth), (trackBox.height * 0.76) / Math.max(1, implicitHeight))
 
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter

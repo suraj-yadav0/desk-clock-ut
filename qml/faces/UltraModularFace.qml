@@ -12,11 +12,15 @@ Item {
 
     readonly property var parts: clockState.clockParts
     readonly property bool isWide: width >= height
-    readonly property bool showCorners: !compactMode && (isWide ? width >= height * 1.28 : height >= width * 1.28)
+    readonly property bool showCorners: !compactMode && (isWide ? (width >= height * 1.28 && width >= units.gu(58)) : (height >= width * 1.28 && height >= units.gu(56)))
 
-    readonly property real dialSize: (showCorners
-        ? (isWide ? Math.min(width * 0.56, height * 0.92) : Math.min(width * 0.90, height * 0.56))
-        : Math.min(width * 0.92, height * 0.92)) * clockState.clockScale
+    readonly property real maxDialSize: showCorners
+        ? (isWide ? Math.min(width * 0.58, height * 0.94) : Math.min(width * 0.94, height * 0.58))
+        : Math.min(width * 0.94, height * 0.94)
+    readonly property real baseDialSize: showCorners
+        ? (isWide ? Math.min(width * 0.52, height * 0.86) : Math.min(width * 0.84, height * 0.52))
+        : Math.min(width * 0.86, height * 0.86)
+    readonly property real dialSize: Math.max(Math.min(120, maxDialSize), Math.min(maxDialSize, baseDialSize * clockState.clockScale))
 
     readonly property real wingW: isWide ? Math.max(0, (width - dialSize) / 2 - units.gu(1.8)) : (width * 0.46)
     readonly property real wingH: isWide ? (height * 0.42) : Math.max(0, (height - dialSize) / 2 - units.gu(1.6))
@@ -30,7 +34,7 @@ Item {
     Item {
         id: dialBox
         anchors.centerIn: parent
-        width: Math.max(140, ultraRoot.dialSize)
+        width: Math.max(80, ultraRoot.dialSize)
         height: width
 
         Canvas {

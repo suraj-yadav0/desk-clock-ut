@@ -11,7 +11,7 @@ Item {
     property bool compactMode: false
 
     readonly property var parts: clockState.clockParts
-    readonly property bool compactTiles: compactMode && height < units.gu(34)
+    readonly property bool compactTiles: height < units.gu(32) || (compactMode && height < units.gu(35))
     readonly property real heroSize: Math.min(width * (compactTiles ? 0.30 : 0.27), height * (compactTiles ? 0.54 : 0.40)) * clockState.clockScale
     readonly property bool ringMode: clockState.bentoPillStyle === "ring"
     readonly property var wxInfo: Helpers.wmoWeatherInfo(
@@ -53,13 +53,16 @@ Item {
         anchors.centerIn: parent
         width: bentoRoot.compactMode ? (parent.width * 0.94) : Math.min(parent.width * 0.94, units.gu(92))
         spacing: bentoRoot.compactMode ? units.gu(1.0) : units.gu(1.4)
+        transformOrigin: Item.Center
+        scale: Math.min(1.0, (bentoRoot.width * 0.96) / Math.max(1, implicitWidth), (bentoRoot.height * 0.94) / Math.max(1, implicitHeight))
 
         // Hero clock tile
         Item {
+            id: heroTile
             width: parent.width
             height: bentoRoot.compactTiles
-                ? Math.max(units.gu(15), bentoRoot.height * 0.72)
-                : Math.max(units.gu(15), bentoRoot.height * 0.52)
+                ? Math.max(units.gu(11), bentoRoot.height * 0.70)
+                : Math.max(units.gu(12), bentoRoot.height * 0.52)
 
             SurfaceFrame {
                 anchors.fill: parent
@@ -70,6 +73,8 @@ Item {
             Column {
                 anchors.centerIn: parent
                 spacing: units.gu(0.6)
+                transformOrigin: Item.Center
+                scale: Math.min(1.0, (heroTile.width * 0.92) / Math.max(1, implicitWidth), (heroTile.height * 0.88) / Math.max(1, implicitHeight))
 
                 Row {
                     anchors.horizontalCenter: parent.horizontalCenter

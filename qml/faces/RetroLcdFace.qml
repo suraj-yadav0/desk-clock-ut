@@ -45,12 +45,15 @@ Item {
     // Outer watch / desk module bezel
     Rectangle {
         anchors.centerIn: parent
-        width: Math.min(parent.width * 0.96, lcdScreen.width + (lcdRoot.compactMode ? units.gu(2.2) : units.gu(3.6)))
-        height: Math.min(parent.height * 0.92, lcdScreen.height + (lcdRoot.compactMode ? units.gu(2.2) : units.gu(3.6)))
+        readonly property real bezelPad: lcdRoot.compactMode ? units.gu(2.2) : units.gu(3.6)
+        width: lcdScreen.width + bezelPad
+        height: lcdScreen.height + bezelPad
         radius: units.gu(2.4)
         color: lcdRoot.palette.bezel
         border.width: 2
         border.color: Helpers.rgba(clockState.effectiveFg, 0.2)
+        transformOrigin: Item.Center
+        scale: Math.min(1.0, (lcdRoot.width * 0.95) / Math.max(1, width), (lcdRoot.height * 0.92) / Math.max(1, height))
 
         // Recessed LCD glass screen
         Rectangle {

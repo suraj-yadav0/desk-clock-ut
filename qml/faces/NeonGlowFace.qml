@@ -20,7 +20,7 @@ Item {
         Item {
             id: tubeFrame
             anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.min(neonRoot.width * 0.94, tubeRow.implicitWidth + (neonRoot.compactMode ? 28 : 48))
+            width: tubeRow.implicitWidth + (neonRoot.compactMode ? 28 : 48)
             height: tubeRow.implicitHeight + (neonRoot.compactMode ? 20 : 32)
 
             Rectangle {

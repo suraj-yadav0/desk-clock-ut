@@ -156,6 +156,8 @@ Item {
                 anchors.bottom: parent.bottom
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: units.gu(1.4)
+                transformOrigin: Item.Center
+                scale: Math.min(1.0, (parent.width * 0.94) / Math.max(1, implicitWidth))
 
                 Text {
                     anchors.verticalCenter: parent.verticalCenter

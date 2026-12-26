@@ -22,6 +22,7 @@ Item {
     }
 
     Item {
+        id: crtBezel
         anchors.centerIn: parent
         width: crtRoot.compactMode ? (parent.width * 0.94) : Math.min(parent.width * 0.94, units.gu(88))
         height: Math.min(parent.height * 0.92, crtCol.implicitHeight + (crtRoot.compactMode ? units.gu(2.4) : units.gu(3.6)))
@@ -53,9 +54,12 @@ Item {
 
         Column {
             id: crtCol
-            anchors.fill: parent
-            anchors.margins: crtRoot.compactMode ? units.gu(1.5) : units.gu(2.2)
+            readonly property real pad: crtRoot.compactMode ? units.gu(1.5) : units.gu(2.2)
+            anchors.centerIn: parent
+            width: Math.max(80, crtBezel.width - pad * 2)
             spacing: Math.max(4, crtRoot.height * (crtRoot.compactMode ? 0.018 : 0.025))
+            transformOrigin: Item.Center
+            scale: Math.min(1.0, (crtBezel.height - pad * 2) / Math.max(1, implicitHeight))
 
             // Terminal header line
             Row {

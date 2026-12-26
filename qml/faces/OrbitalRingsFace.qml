@@ -9,11 +9,12 @@ Item {
     property bool compactMode: false
 
     readonly property var parts: clockState.clockParts
-    readonly property real ringBox: Math.min(width * 0.92, height * 0.90) * clockState.clockScale
+    readonly property real maxRingBox: Math.min(width * 0.95, height * 0.94)
+    readonly property real ringBox: Math.max(Math.min(120, maxRingBox), Math.min(maxRingBox, Math.min(width * 0.86, height * 0.84) * clockState.clockScale))
 
     Item {
         anchors.centerIn: parent
-        width: Math.max(140, orbitalRoot.ringBox)
+        width: Math.max(80, orbitalRoot.ringBox)
         height: width
 
         Canvas {

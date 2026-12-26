@@ -8,12 +8,13 @@ Item {
     property var powerAndSensors: null
     property bool compactMode: false
 
-    readonly property real dialSize: Math.min(width * 0.92, height * 0.90) * clockState.clockScale
+    readonly property real maxDialSize: Math.min(width * 0.95, height * 0.94)
+    readonly property real dialSize: Math.max(Math.min(120, maxDialSize), Math.min(maxDialSize, Math.min(width * 0.86, height * 0.84) * clockState.clockScale))
 
     Canvas {
         id: chronoCanvas
         anchors.centerIn: parent
-        width: Math.max(140, chronoRoot.dialSize)
+        width: Math.max(80, chronoRoot.dialSize)
         height: width
 
         Connections {

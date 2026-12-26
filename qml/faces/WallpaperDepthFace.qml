@@ -13,6 +13,7 @@ Item {
     readonly property bool colonLit: !clockState.blinkColon || (parts.seconds % 2 === 0)
 
     Item {
+        id: glassBox
         anchors.horizontalCenter: parent.horizontalCenter
         y: {
             if (clockState.wallpaperAlign === "top") return Math.max(8, parent.height * 0.04);
@@ -44,6 +45,12 @@ Item {
             id: glassContent
             anchors.centerIn: parent
             spacing: Math.max(8, glassRoot.height * 0.03)
+            transformOrigin: Item.Center
+            scale: Math.min(
+                1.0,
+                (glassBox.width - (glassRoot.compactMode ? 24 : 36)) / Math.max(1, implicitWidth),
+                (glassBox.height - (glassRoot.compactMode ? 20 : 32)) / Math.max(1, implicitHeight)
+            )
 
             // Upper date bar
             Text {

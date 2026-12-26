@@ -1,24 +1,42 @@
 # Desk Clock for Ubuntu Touch
 
-Always-on StandBy desk clock and widget display built with QML and Clickable for Ubuntu Touch 24.04 (Fairphone 4 and other UBports devices).
+Always-on StandBy desk clock and widget display for Ubuntu Touch 24.04.
+
+<p align="center">
+  <img src="docs/screenshots/faces-showcase.gif" alt="Watch faces showcase" width="49%" />
+  <img src="docs/screenshots/adaptive-layout.gif" alt="Adaptive layout and widgets" width="49%" />
+</p>
+
+## Watch Faces
+
+23 adaptive faces across Modern, Retro, Horology, and Ambient styles — full-bleed when solo, resizing automatically around widgets.
+
+| | | |
+| :---: | :---: | :---: |
+| ![Poster Max](docs/screenshots/face-poster-max.png)<br>**Poster Max** | ![Ultra Modular](docs/screenshots/face-ultra-modular.png)<br>**Ultra Modular** | ![Kinetic Split](docs/screenshots/face-kinetic-split.png)<br>**Kinetic Split** |
+| ![Chrono Ring](docs/screenshots/face-chrono-ring.png)<br>**Chrono Ring** | ![Nixie Tube](docs/screenshots/face-nixie-tube.png)<br>**Nixie Tube** | ![Retro Flip](docs/screenshots/face-retro-flip.png)<br>**Retro Flip** |
+| ![CRT Terminal](docs/screenshots/face-terminal-crt.png)<br>**CRT Terminal** | ![Swiss Railway](docs/screenshots/face-swiss-railway.png)<br>**Swiss Railway** | ![Braun Desk](docs/screenshots/face-braun-desk.png)<br>**Braun Desk** |
+
+## Split Layout & Widgets
+
+7 modular widgets (Weather, Pomodoro, Timer & Stopwatch, World Clocks, Desk Note, Time Progress, Power & Sensors) in a collapsible rail (`72/28` landscape, `70/28` portrait, `100%` collapsed or when all disabled).
+
+<p align="center">
+  <img src="docs/screenshots/layout-split-weather.png" alt="Landscape split with weather widget" width="64%" />
+  <img src="docs/screenshots/layout-portrait-split.png" alt="Portrait split with focus timer" width="29%" />
+</p>
 
 ## Features
 
-- **Twenty-three adaptive clock faces**: Editorial, Giant Poster, Poster Max, Kinetic Split, Ultra Modular, Chrono Ring, Retro Flip, Nixie Tube, Classic LCD, 7-Segment LED, Neon Tube, CRT Terminal, Analog Dial, Chronograph, Rotary Drum, Braun Desk, Orbital Rings, Dot Matrix, Wallpaper Glass, Solar Horizon, StandBy Bento, Word Clock, and Binary LED — expanding full-bleed when alone and resizing cleanly when widgets are active.
-- **Seven modular widgets**: Live Weather (Open-Meteo), Pomodoro Focus Timer, Countdown & Stopwatch, World Clocks, Desk Quick Note, Day/Year Progress, and System Power/Sensors in a collapsible compact rail (disable all or collapse to expand the watch face to 100%).
-- **Always-on and night safeguards**: `keep-display-on` wake lock with auto-release timer, swipe night dimmer scrim, tap-to-peek, scheduled night mode, ambient light sensor dimming, touch lock, and software screen rotation (0/90/180/270 deg).
-- **Customization**: Sixteen one-tap studio presets, twenty-two color themes plus custom color inputs, four card/surface styles, three typography finishes, 12h/24h formats, fourteen fonts including bundled SIL OFL display faces, eleven dynamic backgrounds or custom imported photos, swipe-face pinning, adjustable split ratio, and hourly audio chimes with quiet hours.
+- **Always-on**: `keep-display-on` wake lock, auto-release timer, minute pixel drift
+- **Night mode**: black/red OLED palette, dimmer scrim, tap-to-peek, lux auto-dim, schedule
+- **Desk controls**: 0/90/180/270° software rotation, touch lock, hourly chimes with quiet hours
+- **Studio**: 16 presets, 22 themes + custom hex, 14 fonts (6 bundled), 11 backgrounds + photo import
 
-## Build and Run
+## Build & Run
 
 ```bash
-# Run on desktop
 clickable desktop
-
-# Build .click package and install on device over USB
-clickable build
-clickable install
-
-# Run automated QML unit tests
+clickable build && clickable install
 clickable test
 ```

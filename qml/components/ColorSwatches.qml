@@ -37,6 +37,7 @@ Column {
             width: parent.width - units.gu(17)
             text: swatchRoot.label
             fontSize: "small"
+            color: Helpers.STUDIO.textPrimary
         }
 
         Lomiri.TextField {

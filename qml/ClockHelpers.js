@@ -742,6 +742,19 @@ function formatDuration(totalSeconds) {
     return pad2(m) + ":" + pad2(s);
 }
 
+var STUDIO = {
+    canvas: "#090B10",
+    surface: "#121620",
+    surfaceElevated: "#181E2B",
+    chip: "#1A202E",
+    border: "#252D3D",
+    borderSubtle: "#1D2433",
+    textPrimary: "#F8FAFC",
+    textSecondary: "#94A3B8",
+    textMuted: "#64748B",
+    accent: "#38BDF8"
+};
+
 function isValidHexColor(str) {
     return /^#([0-9a-fA-F]{6})$/.test(str || "");
 }
@@ -750,6 +763,8 @@ function parseHexRgb(hex) {
     var clean = String(hex || "#FFFFFF").replace("#", "");
     if (clean.length === 3) {
         clean = clean.charAt(0) + clean.charAt(0) + clean.charAt(1) + clean.charAt(1) + clean.charAt(2) + clean.charAt(2);
+    } else if (clean.length === 8) {
+        clean = clean.slice(2);
     }
     var r = parseInt(clean.slice(0, 2), 16);
     var g = parseInt(clean.slice(2, 4), 16);

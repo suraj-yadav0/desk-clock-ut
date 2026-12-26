@@ -95,23 +95,32 @@ Item {
             }
 
             // Big monospace time + blinking cursor
-            Row {
-                spacing: 4
-                Text {
-                    text: parts.hourStr + ":" + parts.minStr + (clockState.showSeconds ? (":" + parts.secStr) : "")
-                    color: clockState.effectiveFg
-                    font.family: crtRoot.monoFont
-                    font.pixelSize: Math.max(32, crtRoot.heroSize)
-                    font.bold: true
-                }
-                Rectangle {
-                    anchors.bottom: parent.bottom
-                    anchors.bottomMargin: Math.max(4, crtRoot.heroSize * 0.12)
-                    width: Math.max(8, crtRoot.heroSize * 0.32)
-                    height: Math.max(16, crtRoot.heroSize * 0.72)
-                    color: clockState.effectiveAccent
-                    opacity: crtRoot.cursorOn ? 0.9 : 0.18
-                    Behavior on opacity { NumberAnimation { duration: 120 } }
+            Item {
+                width: parent.width
+                height: crtTimeRow.implicitHeight * crtTimeRow.scale
+
+                Row {
+                    id: crtTimeRow
+                    spacing: 4
+                    transformOrigin: Item.TopLeft
+                    scale: Math.min(1.0, crtCol.width / Math.max(1, implicitWidth))
+
+                    Text {
+                        text: parts.hourStr + ":" + parts.minStr + (clockState.showSeconds ? (":" + parts.secStr) : "")
+                        color: clockState.effectiveFg
+                        font.family: crtRoot.monoFont
+                        font.pixelSize: Math.max(32, crtRoot.heroSize)
+                        font.bold: true
+                    }
+                    Rectangle {
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: Math.max(4, crtRoot.heroSize * 0.12)
+                        width: Math.max(8, crtRoot.heroSize * 0.32)
+                        height: Math.max(16, crtRoot.heroSize * 0.72)
+                        color: clockState.effectiveAccent
+                        opacity: crtRoot.cursorOn ? 0.9 : 0.18
+                        Behavior on opacity { NumberAnimation { duration: 120 } }
+                    }
                 }
             }
 

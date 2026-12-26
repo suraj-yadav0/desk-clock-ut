@@ -141,7 +141,7 @@ Lomiri.Page {
                 }
                 onOpenWidgetsRequested: {
                     deskPage.showHudTemporarily();
-                    deskPage.openSettingsRequested(3);
+                    deskPage.openSettingsRequested(2);
                 }
             }
 
